@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdatePasswordRequest;
 use App\Http\Requests\UpdateProfileRequest;
+use App\Models\Portfolio;
 use App\Models\User;
 use App\Services\ProfileService;
 use Illuminate\Support\Facades\Auth;
@@ -42,14 +43,18 @@ class ProfileController extends Controller
 
     public function portofolio() 
     {
-        $tanggalGabung = Auth::user() -> created_at;
-        $tanggalGabungFormated = Carbon::parse($tanggalGabung)->locale('id')->translatedFormat('d F Y');
-        
         if (Auth::user()->role !== 'artist') {
             return redirect()->route('profile');
         }
+        $tanggalGabung = Auth::user() -> created_at;
+        $tanggalGabungFormated = Carbon::parse($tanggalGabung)->locale('id')->translatedFormat('d F Y');
+        
 
-        return view('artist.profile.portofolio', compact('tanggalGabungFormated'));
+        $portofolios = Portfolio::where('artist_id', Auth::id())
+                                ->latest()
+                                ->get();
+
+        return view('artist.profile.portofolio', compact('tanggalGabungFormated', 'portofolios'));
     }
 
     public function settings() 

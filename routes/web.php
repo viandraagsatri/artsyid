@@ -86,7 +86,10 @@ Route::group(['middleware' => ['auth', 'not_blocked']], function () {
         Route::delete('/menus/{menu}/addons/{addon}', [ArtistCommissionMenuController::class, 'destroyAddon'])->whereNumber(['menu', 'addon'])->name('menus.addons.destroy');
         Route::delete('/menus/{menu}/samples/{sample}', [ArtistCommissionMenuController::class, 'destroySample'])->whereNumber(['menu', 'sample'])->name('menus.samples.destroy');
         Route::get('/portfolios', [ArtistPortfolioController::class, 'index'])->name('portfolios.index');
-        Route::get('/portfolios/form_create_portofolio', [ArtistPortfolioController::class, 'create_portofolio'])->name('portfolios.form_create_portofolio');
+        Route::post('/portfolios/store', [ArtistPortfolioController::class, 'storePortfolio'])->name('portfolios.store');
+        Route::get('/portfolios/form_create_portofolio', [ArtistPortfolioController::class, 'create'])->name('portfolios.form_create_portofolio');
+        Route::delete('/portfolios/{portfolio}', [ArtistPortfolioController::class, 'destroy'])->name('portofolios.destroy');
+        Route::put('/portfolios/{portfolio}', [ArtistPortfolioController::class, 'update'])->name('portfolios.update');
     });
 
     Route::group(['prefix' => 'user', 'as' => 'user.', 'middleware' => 'user'], function () {
