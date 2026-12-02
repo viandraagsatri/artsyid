@@ -70,6 +70,7 @@
                         @endforelse
                     </div>
 
+                    <!-- view dan update -->
                     <div id="portfolioModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
                         <div class="bg-bg-light border border-slate-muted rounded-2xl w-full max-w-lg p-6 pt-14 relative max-h-[90vh] overflow-y-auto">
                             
