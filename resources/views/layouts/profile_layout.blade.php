@@ -7,7 +7,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="flex flex-col bg-bg-light relative">
+<div class="flex flex-col bg-bg-light relative min-h-screen">
     <!-- banner -->
     
     <div class="relative w-full h-64">
