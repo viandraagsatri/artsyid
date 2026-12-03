@@ -18,6 +18,7 @@ class SidebarIndicatorService
             'admin' => [
                 'payouts'      => false,
                 'payments'     => false,
+                'orders'       => false,
                 'applications' => false,
                 'reports'      => false,
             ],
@@ -74,11 +75,20 @@ class SidebarIndicatorService
             ->whereRaw("{$latestStatusSql} = ?", ['pending'])
             ->exists();
 
-        $hasPendingReports = ArtistReport::where('status', 'pending')->exists();
+        $hasPendingReports = ArtistReport::whereIn('status', ['pending', 'investigating'])->exists();
+
+        $hasOrdersNeedingRefund = Order::where('status', 'cancelled')
+            ->whereNull('refunded_at')
+            ->whereHas('invoices', fn (Builder $iq) => $iq->where('status', 'paid'))
+            ->whereRaw(
+                "COALESCE((SELECT SUM(amount) FROM invoices WHERE invoices.order_id = orders.id AND invoices.status = 'paid'), 0) > COALESCE((SELECT SUM(amount) FROM payouts WHERE payouts.order_id = orders.id AND payouts.status = 'processed'), 0) + 0.009"
+            )
+            ->exists();
 
         return [
             'payouts'      => $hasPendingPayouts,
             'payments'     => $hasPendingOrMismatchedPayments,
+            'orders'       => $hasOrdersNeedingRefund,
             'applications' => $hasPendingApplications,
             'reports'      => $hasPendingReports,
         ];
@@ -129,11 +139,40 @@ class SidebarIndicatorService
                             ->whereHas('tracks', function (Builder $tq) {
                                 $tq->where('status', 'review');
                             });
+                    })
+                    ->orWhere(function (Builder $sub) {
+                        $sub->whereIn('status', ['on_progress', 'review', 'revision'])
+                            ->whereHas('invoices', function (Builder $iq) {
+                                $iq->where('invoice_type', 'dynamic')
+                                    ->where('status', 'unpaid')
+                                    ->whereNull('approved_at');
+                            });
+                    })
+                    ->orWhere(function (Builder $sub) {
+                        $sub->where('status', 'cancelled')
+                            ->whereNull('refunded_at')
+                            ->where(function (Builder $bankQ) {
+                                $bankQ->whereNull('refund_bank_name')
+                                    ->orWhere('refund_bank_name', '')
+                                    ->orWhereNull('refund_account_number')
+                                    ->orWhere('refund_account_number', '')
+                                    ->orWhereNull('refund_account_holder')
+                                    ->orWhere('refund_account_holder', '');
+                            })
+                            ->whereHas('invoices', fn (Builder $iq) => $iq->where('status', 'paid'))
+                            ->whereRaw(
+                                "COALESCE((SELECT SUM(amount) FROM invoices WHERE invoices.order_id = orders.id AND invoices.status = 'paid'), 0) > COALESCE((SELECT SUM(amount) FROM payouts WHERE payouts.order_id = orders.id AND payouts.status = 'processed'), 0) + 0.009"
+                            );
                     });
             })
             ->exists();
 
         $hasUnpaidInvoices = Invoice::where('status', 'unpaid')
+            ->whereIn('invoice_type', ['dp', 'final'])
+            ->where(function (Builder $dq) {
+                $dq->whereNull('due_date')
+                    ->orWhere('due_date', '>=', now());
+            })
             ->whereHas('order', function (Builder $q) use ($client) {
                 $q->where('client_id', $client->id)
                     ->whereNotIn('status', ['rejected', 'cancelled', 'refunded']);

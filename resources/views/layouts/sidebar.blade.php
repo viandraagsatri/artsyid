@@ -89,6 +89,13 @@
                             <i class="fa-solid fa-boxes-stacked text-sm {{ request()->routeIs('admin.orders.*') ? 'text-slate-dark' : 'text-slate-400' }}"></i>
                             <span>Semua Pesanan</span>
                         </div>
+                        @if(!empty($adminIndicators['orders']))
+                            @include('layouts.partials.sidebar-indicator', [
+                                'key'     => 'admin.orders',
+                                'label'   => 'Ada pesanan dibatalkan menunggu refund manual',
+                                'variant' => 'rose',
+                            ])
+                        @endif
                     </a>
                 </div>
 
@@ -171,7 +178,7 @@
                         class="flex items-center justify-between px-3.5 py-2.5 rounded-xl font-heading text-xs transition-colors {{ request()->routeIs('artist.tracker.*') ? 'bg-pastel-200 text-slate-dark border border-pastel-300 shadow-xs font-bold' : 'text-slate-body hover:text-slate-dark hover:bg-pastel-50 font-medium' }}">
                         <div class="flex items-center gap-3">
                             <i class="fa-solid fa-stamp text-sm {{ request()->routeIs('artist.tracker.*') ? 'text-slate-dark' : 'text-slate-400' }}"></i>
-                            <span>Unggah Draf WIP</span>
+                            <span>Progres Pengerjaan</span>
                         </div>
                         @if(!empty($artistIndicators['tracker']))
                             @include('layouts.partials.sidebar-indicator', [
@@ -217,14 +224,6 @@
                             <span>Galeri Portofolio</span>
                         </div>
                     </a>
-
-                    <a href="{{ route('profile') }}"
-                        class="flex items-center justify-between px-3.5 py-2.5 rounded-xl font-heading text-xs font-medium text-slate-body hover:text-slate-dark hover:bg-pastel-50 transition-colors {{ request()->routeIs('profile*') ? 'bg-pastel-100 text-slate-dark font-bold' : '' }}">
-                        <div class="flex items-center gap-3">
-                            <i class="fa-solid fa-file-contract text-sm text-slate-400"></i>
-                            <span>Aturan ToS &amp; Rekening</span>
-                        </div>
-                    </a>
                 </div>
 
                 <!-- Menu client -->
@@ -253,7 +252,7 @@
                         @if(!empty($clientIndicators['orders']))
                             @include('layouts.partials.sidebar-indicator', [
                                 'key'   => 'user.orders',
-                                'label' => 'Ada progres WIP menunggu persetujuan',
+                                'label' => 'Ada draf progres menunggu persetujuan',
                             ])
                         @endif
                     </a>
@@ -277,6 +276,14 @@
                         <div class="flex items-center gap-3">
                             <i class="fa-solid fa-cloud-arrow-down text-sm {{ request()->routeIs('user.completed.*') ? 'text-slate-dark' : 'text-slate-400' }}"></i>
                             <span>Karya Selesai</span>
+                        </div>
+                    </a>
+
+                    <a href="{{ route('user.reports.index') }}"
+                        class="flex items-center justify-between px-3.5 py-2.5 rounded-xl font-heading text-xs transition-colors {{ request()->routeIs('user.reports.*') ? 'bg-pastel-200 text-slate-dark border border-pastel-300 shadow-xs font-bold' : 'text-slate-body hover:text-slate-dark hover:bg-pastel-50 font-medium' }}">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-flag text-sm {{ request()->routeIs('user.reports.*') ? 'text-slate-dark' : 'text-slate-400' }}"></i>
+                            <span>Laporan Saya</span>
                         </div>
                     </a>
                 </div>
@@ -320,7 +327,7 @@
                 <a href="{{ route('profile') }}"
                     class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-heading text-xs font-medium text-slate-body hover:text-slate-dark hover:bg-pastel-50 transition-colors {{ request()->routeIs('profile*') ? 'bg-pastel-100 text-slate-dark font-bold' : '' }}">
                     <i class="fa-solid fa-user text-sm text-slate-400"></i>
-                    <span>Profile</span>
+                    <span>Profil Saya</span>
                 </a>
             </div>
 

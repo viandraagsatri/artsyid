@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\ArtistApplication;
 use App\Models\ArtistProfile;
+use App\Models\Order;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -23,6 +24,16 @@ class ArtistApplicationService
         return ArtistApplication::where('user_id', $userId)
             ->where('status', 'pending')
             ->exists();
+    }
+
+    public function getClientOrdersCount(int $userId): int
+    {
+        return Order::where('client_id', $userId)->count();
+    }
+
+    public function hasClientOrders(int $userId): bool
+    {
+        return Order::where('client_id', $userId)->exists();
     }
 
     public function getLastRejectedApplication(int $userId): ?ArtistApplication
@@ -70,12 +81,26 @@ class ArtistApplicationService
     public function storeApplication(User $user, array $data): void
     {
         DB::transaction(function () use ($user, $data) {
-            $isReapplication = ArtistApplication::where('user_id', $user->id)
+            $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedUser->role !== 'user') {
+                throw new \DomainException('Hanya akun Client yang dapat mengajukan pendaftaran menjadi Artist.');
+            }
+
+            if ($this->hasPendingApplication($lockedUser->id)) {
+                throw new \DomainException('Kamu sudah memiliki pengajuan artist yang sedang menunggu verifikasi admin.');
+            }
+
+            if ($this->hasClientOrders($lockedUser->id)) {
+                throw new \DomainException('Akun yang sudah memiliki riwayat pesanan komisi tidak dapat diubah menjadi Artist. Silakan daftar akun baru terpisah khusus untuk toko Artist agar akses pesanan, kwitansi, dan karya selesai kamu tetap aman.');
+            }
+
+            $isReapplication = ArtistApplication::where('user_id', $lockedUser->id)
                 ->where('status', 'rejected')
                 ->exists();
 
             ArtistProfile::updateOrCreate(
-                ['user_id' => $user->id],
+                ['user_id' => $lockedUser->id],
                 [
                     'bank_name'      => $data['bank_name'],
                     'account_number' => $data['account_number'],
@@ -90,14 +115,14 @@ class ArtistApplicationService
             $now = now();
             foreach ($data['portfolio_links'] as $link) {
                 ArtistApplication::create([
-                    'user_id'               => $user->id,
+                    'user_id'               => $lockedUser->id,
                     'verification_file_url' => $link,
                     'created_at'            => $now,
                     'updated_at'            => $now,
                 ]);
             }
 
-            $this->notificationService->notifyNewArtistApplication($user, $isReapplication);
+            $this->notificationService->notifyNewArtistApplication($lockedUser, $isReapplication);
         });
     }
 
@@ -106,6 +131,7 @@ class ArtistApplicationService
         $normalizedStatus = in_array($status, self::ALLOWED_STATUS_FILTERS, true) ? $status : 'all';
 
         $query = User::whereHas('artistApplications')
+            ->withCount('ordersAsClient')
             ->with([
                 'artistProfile',
                 'artistApplications' => function ($q) {
@@ -205,23 +231,29 @@ class ArtistApplicationService
         $isReapplication = $appStatus === 'pending' && count($pastRejections) > 0;
         $isBlocked = (bool) $applicant->is_blocked;
         $hasPendingBatch = $allApps->contains('status', 'pending');
-        $canApprove = $appStatus === 'pending' && $hasPendingBatch && $applicant->role === 'user' && !$isBlocked;
+        $clientOrdersCount = $applicant->orders_as_client_count !== null
+            ? (int) $applicant->orders_as_client_count
+            : $this->getClientOrdersCount($applicant->id);
+        $hasClientOrders = $clientOrdersCount > 0;
+        $canApprove = $appStatus === 'pending' && $hasPendingBatch && $applicant->role === 'user' && !$isBlocked && !$hasClientOrders;
         $canReject = $appStatus === 'pending' && $hasPendingBatch && $applicant->role === 'user';
 
         return [
-            'profile'         => $profile,
-            'latestApp'       => $latestApp,
-            'appStatus'       => $appStatus,
-            'activeLinks'     => $activeLinks,
-            'safeActiveLinks' => $safeActiveLinks,
-            'activeNotes'     => $activeNotes,
-            'pastRejections'  => $pastRejections,
-            'isReapplication' => $isReapplication,
-            'isBlocked'       => $isBlocked,
-            'canApprove'      => $canApprove,
-            'canReject'       => $canReject,
-            'bisaList'        => $bisaList,
-            'tidakList'       => $tidakList,
+            'profile'           => $profile,
+            'latestApp'         => $latestApp,
+            'appStatus'         => $appStatus,
+            'activeLinks'       => $activeLinks,
+            'safeActiveLinks'   => $safeActiveLinks,
+            'activeNotes'       => $activeNotes,
+            'pastRejections'    => $pastRejections,
+            'isReapplication'   => $isReapplication,
+            'isBlocked'         => $isBlocked,
+            'hasClientOrders'   => $hasClientOrders,
+            'clientOrdersCount' => $clientOrdersCount,
+            'canApprove'        => $canApprove,
+            'canReject'         => $canReject,
+            'bisaList'          => $bisaList,
+            'tidakList'         => $tidakList,
         ];
     }
 
@@ -236,6 +268,10 @@ class ArtistApplicationService
 
             if ($lockedUser->is_blocked) {
                 throw new \DomainException('Akun yang sedang diblokir tidak dapat disetujui menjadi Artist.');
+            }
+
+            if ($this->hasClientOrders($lockedUser->id)) {
+                throw new \DomainException('Akun ini sudah memiliki riwayat pesanan komisi sebagai Client sehingga tidak dapat disetujui menjadi Artist. Silakan tolak pengajuan ini dan arahkan pengguna membuat akun baru khusus Artist.');
             }
 
             $pendingQuery = ArtistApplication::where('user_id', $lockedUser->id)

@@ -45,22 +45,11 @@
                     </div>
                 @endif
 
-                @php
-                    $roleBadgeLabel = match (auth()->user()?->role) {
-                        'admin'  => 'Administrator Portal',
-                        'artist' => 'Artist Portal',
-                        default  => 'Client Portal',
-                    };
-                @endphp
-
                 <div class="bg-white rounded-2xl border border-stone-200/90 shadow-2xs p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
-                        <span class="inline-block px-2.5 py-1 rounded-md bg-pastel-200 text-amber-900 font-bold text-[10px] font-heading uppercase tracking-wider">
-                            {{ $roleBadgeLabel }}
-                        </span>
-                        <h2 class="text-xl sm:text-2xl font-black font-heading text-slate-dark mt-1.5">
+                        <h1 class="text-xl sm:text-2xl font-black font-heading text-slate-dark">
                             Pusat Notifikasi
-                        </h2>
+                        </h1>
                         <p class="text-xs sm:text-sm text-slate-muted mt-0.5">
                             Pantau pemberitahuan aktivitas terbaru yang ditujukan khusus untuk akun Anda.
                         </p>

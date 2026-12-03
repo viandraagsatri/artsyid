@@ -35,7 +35,7 @@ class ArtistDashboardService
             ->count();
 
         $totalEarnings = Payout::where('artist_id', $artist->id)
-            ->where('status', 'paid')
+            ->where('status', 'processed')
             ->sum('amount');
 
         $pendingPayouts = Payout::where('artist_id', $artist->id)

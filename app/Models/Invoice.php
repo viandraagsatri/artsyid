@@ -19,6 +19,7 @@ class Invoice extends Model
         'status',
         'due_date',
         'paid_at',
+        'approved_at',
     ];
 
     protected function casts(): array
@@ -27,6 +28,7 @@ class Invoice extends Model
             'amount' => 'decimal:2',
             'due_date' => 'datetime',
             'paid_at' => 'datetime',
+            'approved_at' => 'datetime',
         ];
     }
 

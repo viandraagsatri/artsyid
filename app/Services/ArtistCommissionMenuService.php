@@ -8,6 +8,7 @@ use App\Models\CommissionMenu;
 use App\Models\CommissionSample;
 use App\Models\Order;
 use App\Models\User;
+use App\Services\Concerns\InteractsWithCatalogData;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +17,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ArtistCommissionMenuService
 {
+    use InteractsWithCatalogData;
+
     public const ACTIVE_ORDER_STATUSES = [
         'pending_review',
         'awaiting_dp',
@@ -58,28 +61,6 @@ class ArtistCommissionMenuService
         );
     }
 
-    public static function resolveSafeImageUrl(?string $url): ?string
-    {
-        if (! is_string($url)) {
-            return null;
-        }
-
-        $trimmed = trim($url);
-        if ($trimmed === '' || preg_match('/[\x00-\x1F\x7F]/', $trimmed) === 1) {
-            return null;
-        }
-
-        if (
-            str_starts_with($trimmed, '/storage/')
-            || str_starts_with($trimmed, 'https://')
-            || str_starts_with($trimmed, 'http://')
-        ) {
-            return $trimmed;
-        }
-
-        return null;
-    }
-
     public function servePublicSample(int $artistId, string $filename): StreamedResponse
     {
         if ($artistId <= 0 || str_contains($filename, '..') || str_contains($filename, '/') || str_contains($filename, '\\')) {
@@ -88,7 +69,7 @@ class ArtistCommissionMenuService
 
         $relativePath = "commission-samples/{$artistId}/{$filename}";
 
-        if (! Storage::disk('public')->exists($relativePath)) {
+        if (!Storage::disk('public')->exists($relativePath)) {
             abort(404);
         }
 
@@ -699,11 +680,6 @@ class ArtistCommissionMenuService
         if ($relativePath !== '') {
             Storage::disk('public')->delete($relativePath);
         }
-    }
-
-    private function escapeLike(string $value): string
-    {
-        return str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $value);
     }
 
     private function scalarValue(array $input, string $key, mixed $default): string

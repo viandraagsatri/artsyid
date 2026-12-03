@@ -56,10 +56,6 @@
 
                 <div class="bg-white rounded-2xl border border-stone-200/90 shadow-2xs p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div class="min-w-0">
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-pastel-100 border border-pastel-300 text-[11px] font-bold font-heading text-amber-900 mb-2">
-                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
-                            <span>Edit Paket Komisi</span>
-                        </span>
                         <h1 class="text-xl sm:text-2xl font-black font-heading text-slate-dark truncate">
                             {{ $menu->title }}
                         </h1>

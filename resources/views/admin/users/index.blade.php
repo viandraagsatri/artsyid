@@ -45,72 +45,13 @@
                     </div>
                 @endif
 
-                <div class="bg-white rounded-2xl border border-stone-200/90 shadow-2xs p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div>
-                        <h2 class="text-xl sm:text-2xl font-black font-heading text-slate-dark mt-1.5">
-                            Kelola Pengguna
-                        </h2>
-                        <p class="text-xs sm:text-sm text-slate-muted mt-0.5">
-                            Kelola akun client, artist, dan administrator, tinjau riwayat laporan, serta kontrol pemblokiran akun bermasalah.
-                        </p>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <a href="{{ route('admin.users.index') }}"
-                            class="cursor-pointer min-h-11 sm:min-h-0 px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-dark font-bold text-xs font-heading transition flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-dark">
-                            <i class="fa-solid fa-rotate text-xs" aria-hidden="true"></i>
-                            <span>Segarkan</span>
-                        </a>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200/90 shadow-2xs flex items-center justify-between gap-2">
-                        <div>
-                            <span class="text-[11px] sm:text-xs text-slate-muted font-medium block">Total Pengguna</span>
-                            <span class="text-xl sm:text-2xl font-black font-heading text-slate-dark mt-1 block">
-                                {{ $stats['total'] }}
-                            </span>
-                        </div>
-                        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-stone-100 text-slate-dark flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-users text-sm sm:text-base" aria-hidden="true"></i>
-                        </div>
-                    </div>
-
-                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200/90 shadow-2xs flex items-center justify-between gap-2">
-                        <div>
-                            <span class="text-[11px] sm:text-xs text-slate-muted font-medium block">Client / User</span>
-                            <span class="text-xl sm:text-2xl font-black font-heading text-sky-800 mt-1 block">
-                                {{ $stats['clients'] }}
-                            </span>
-                        </div>
-                        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-sky-50 text-sky-800 border border-sky-200 flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-user text-sm sm:text-base" aria-hidden="true"></i>
-                        </div>
-                    </div>
-
-                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200/90 shadow-2xs flex items-center justify-between gap-2">
-                        <div>
-                            <span class="text-[11px] sm:text-xs text-slate-muted font-medium block">Artist Terdaftar</span>
-                            <span class="text-xl sm:text-2xl font-black font-heading text-amber-900 mt-1 block">
-                                {{ $stats['artists'] }}
-                            </span>
-                        </div>
-                        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-pastel-100 text-amber-900 border border-pastel-300 flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-palette text-sm sm:text-base" aria-hidden="true"></i>
-                        </div>
-                    </div>
-
-                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200/90 shadow-2xs flex items-center justify-between gap-2">
-                        <div>
-                            <span class="text-[11px] sm:text-xs text-slate-muted font-medium block">Akun Diblokir</span>
-                            <span class="text-xl sm:text-2xl font-black font-heading {{ $stats['blocked'] > 0 ? 'text-red-800' : 'text-slate-dark' }} mt-1 block">
-                                {{ $stats['blocked'] }}
-                            </span>
-                        </div>
-                        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-red-50 text-red-800 border border-red-200 flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-user-slash text-sm sm:text-base" aria-hidden="true"></i>
-                        </div>
-                    </div>
+                <div class="bg-white rounded-2xl border border-stone-200/90 shadow-2xs p-5 sm:p-6">
+                    <h1 class="text-xl sm:text-2xl font-black font-heading text-slate-dark">
+                        Kelola Pengguna
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-muted mt-0.5">
+                        Kelola akun client, artist, dan administrator, tinjau riwayat laporan, serta kontrol pemblokiran akun bermasalah.
+                    </p>
                 </div>
 
                 <div class="bg-white rounded-2xl border border-stone-200/90 shadow-2xs p-4 space-y-4">
@@ -161,20 +102,20 @@
                     <div class="pt-3 border-t border-stone-100 flex flex-wrap items-center gap-2 text-xs">
                         <span class="text-[11px] font-bold font-heading text-slate-muted uppercase tracking-wider mr-1">Filter Status:</span>
                         <a href="{{ route('admin.users.index', ['role' => $role, 'status' => 'all', 'search' => $search]) }}"
-                            class="px-3 py-1.5 rounded-lg font-heading font-semibold transition {{ $status === 'all' ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-stone-100 text-slate-body hover:bg-stone-200' }}">
+                            class="px-3 py-1.5 rounded-lg font-heading font-semibold transition {{ $status === 'all' ? 'bg-pastel-200 text-slate-dark border border-pastel-300' : 'bg-stone-100 text-slate-body hover:bg-stone-200' }}">
                             Semua Status ({{ $statusCounts['all'] }})
                         </a>
                         <a href="{{ route('admin.users.index', ['role' => $role, 'status' => 'active', 'search' => $search]) }}"
-                            class="px-3 py-1.5 rounded-lg font-heading font-semibold transition {{ $status === 'active' ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-stone-100 text-slate-body hover:bg-stone-200' }}">
+                            class="px-3 py-1.5 rounded-lg font-heading font-semibold transition {{ $status === 'active' ? 'bg-pastel-200 text-slate-dark border border-pastel-300' : 'bg-stone-100 text-slate-body hover:bg-stone-200' }}">
                             Aktif ({{ $statusCounts['active'] }})
                         </a>
                         <a href="{{ route('admin.users.index', ['role' => $role, 'status' => 'blocked', 'search' => $search]) }}"
-                            class="px-3 py-1.5 rounded-lg font-heading font-semibold transition {{ $status === 'blocked' ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-stone-100 text-slate-body hover:bg-stone-200' }}">
+                            class="px-3 py-1.5 rounded-lg font-heading font-semibold transition {{ $status === 'blocked' ? 'bg-pastel-200 text-slate-dark border border-pastel-300' : 'bg-stone-100 text-slate-body hover:bg-stone-200' }}">
                             Diblokir ({{ $statusCounts['blocked'] }})
                         </a>
                         @if ($role === 'all' || $role === 'artist')
                             <a href="{{ route('admin.users.index', ['role' => $role, 'status' => 'reported', 'search' => $search]) }}"
-                                class="px-3 py-1.5 rounded-lg font-heading font-semibold transition {{ $status === 'reported' ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-stone-100 text-slate-body hover:bg-stone-200' }}">
+                                class="px-3 py-1.5 rounded-lg font-heading font-semibold transition {{ $status === 'reported' ? 'bg-pastel-200 text-slate-dark border border-pastel-300' : 'bg-stone-100 text-slate-body hover:bg-stone-200' }}">
                                 <span>Ada Laporan ({{ $statusCounts['reported'] }})</span>
                             </a>
                         @endif
@@ -224,7 +165,9 @@
                                             $payloadJson = json_encode($payload, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
                                             $isSelf = $listedUser->id === auth()->id();
                                             $isAdminTarget = $listedUser->role === 'admin';
-                                            $canEditRole = !$isSelf && $listedUser->role !== 'artist' && !$listedUser->is_blocked;
+                                            $hasPendingArtistApp = ($payload['artist_application']['status'] ?? null) === 'pending';
+                                            $hasClientOrderHistory = $listedUser->role === 'user' && ($payload['orders_as_client_count'] ?? 0) > 0;
+                                            $canEditRole = !$isSelf && $listedUser->role !== 'artist' && !$listedUser->is_blocked && !$hasPendingArtistApp && !$hasClientOrderHistory;
                                         @endphp
                                         <tr class="hover:bg-pastel-50/40 transition">
                                             <td class="py-4 px-5">
@@ -358,7 +301,9 @@
                                 $payloadJson = json_encode($payload, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
                                 $isSelf = $listedUser->id === auth()->id();
                                 $isAdminTarget = $listedUser->role === 'admin';
-                                $canEditRole = !$isSelf && $listedUser->role !== 'artist' && !$listedUser->is_blocked;
+                                $hasPendingArtistApp = ($payload['artist_application']['status'] ?? null) === 'pending';
+                                $hasClientOrderHistory = $listedUser->role === 'user' && ($payload['orders_as_client_count'] ?? 0) > 0;
+                                $canEditRole = !$isSelf && $listedUser->role !== 'artist' && !$listedUser->is_blocked && !$hasPendingArtistApp && !$hasClientOrderHistory;
                             @endphp
                             <div class="bg-white rounded-2xl border border-stone-200/90 shadow-2xs p-4 space-y-4">
                                 <div class="flex items-start justify-between gap-3">
@@ -887,7 +832,10 @@
                 const actionsContainer = document.getElementById('detail-action-buttons');
                 actionsContainer.replaceChildren();
 
-                if (data.id !== CURRENT_ADMIN_ID && data.role !== 'artist' && !data.is_blocked) {
+                const hasPendingArtistApp = Boolean(data.artist_application && data.artist_application.status === 'pending');
+                const hasClientOrderHistory = data.role === 'user' && Number(data.orders_as_client_count || 0) > 0;
+
+                if (data.id !== CURRENT_ADMIN_ID && data.role !== 'artist' && !data.is_blocked && !hasPendingArtistApp && !hasClientOrderHistory) {
                     const editBtn = document.createElement('button');
                     editBtn.type = 'button';
                     editBtn.className = 'cursor-pointer px-4 py-2 rounded-xl bg-pastel-200 hover:bg-pastel-300 border border-pastel-300 text-slate-dark text-xs font-bold font-heading transition';

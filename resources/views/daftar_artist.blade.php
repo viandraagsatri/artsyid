@@ -48,8 +48,38 @@
                     <p class="text-sm text-slate-muted leading-relaxed max-w-md mx-auto">
                         Admin sedang meninjau kelengkapan berkas portofolio dan ToS kamu. Setelah disetujui, akunmu akan otomatis diaktifkan sebagai artist.
                     </p>
+                    @if ($hasClientOrders)
+                        <div class="max-w-lg mx-auto p-4 rounded-xl bg-status-danger-bg border border-status-danger-border text-status-danger-text text-xs leading-relaxed text-left">
+                            <p class="font-bold font-heading mb-1">
+                                <i class="fa-solid fa-triangle-exclamation mr-1"></i> Akun Memiliki Riwayat Pesanan ({{ $clientOrdersCount }} Pesanan)
+                            </p>
+                            <p>
+                                Akun ini tercatat pernah membuat pesanan komisi sebagai Client sehingga pengajuan ini tidak dapat disetujui Admin dan akan ditolak untuk menjaga keamanan akses pesanan, kwitansi, serta karya selesai kamu. Gunakan akun baru terpisah jika ingin membuka toko Artist.
+                            </p>
+                        </div>
+                    @endif
                     <div class="pt-3">
                         <a href="{{ route('home') }}" class="btn-primary">Kembali ke Beranda</a>
+                    </div>
+                </div>
+            @elseif ($hasClientOrders)
+                <div class="card-artsy p-8 text-center space-y-4">
+                    <div class="w-14 h-14 mx-auto rounded-full bg-amber-100 text-amber-800 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-status-danger-bg border border-status-danger-border text-status-danger-text text-[11px] font-bold font-heading uppercase tracking-wider">
+                        Akun Khusus Client ({{ $clientOrdersCount }} Riwayat Pesanan)
+                    </span>
+                    <h2 class="text-lg font-bold font-heading text-slate-dark">Akun dengan Riwayat Pesanan Tidak Bisa Upgrade ke Artist</h2>
+                    <p class="text-xs sm:text-sm text-slate-body leading-relaxed max-w-lg mx-auto">
+                        Akun ini sudah memiliki <strong>{{ $clientOrdersCount }} pesanan komisi</strong> sebagai Client. Karena sistem memakai satu peran per akun, mengubah akun ini menjadi Artist akan mengunci akses ke riwayat pesanan, kwitansi, dan unduhan karya selesai kamu.
+                    </p>
+                    <p class="text-xs text-slate-muted leading-relaxed max-w-lg mx-auto">
+                        Jika ingin berjualan sebagai Artist, silakan keluar dan daftarkan akun baru terpisah khusus untuk toko Artist.
+                    </p>
+                    <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
+                        <a href="{{ route('user.orders.index') }}" class="btn-primary">Lihat Pesanan Saya</a>
+                        <a href="{{ route('dashboard') }}" class="btn-secondary">Kembali ke Dashboard</a>
                     </div>
                 </div>
             @else

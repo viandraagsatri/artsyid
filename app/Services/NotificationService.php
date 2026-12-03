@@ -3,9 +3,11 @@
 namespace App\Services;
 
 use App\Models\ArtistReport;
+use App\Models\Invoice;
 use App\Models\Notification;
 use App\Models\Order;
 use App\Models\Payout;
+use App\Models\Review;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -190,6 +192,30 @@ class NotificationService
             ];
         }
 
+        if (str_contains($haystack, 'revisi') || str_contains($haystack, 'draf') || str_contains($haystack, 'rendering') || str_contains($haystack, 'tracker')) {
+            return [
+                'icon'  => 'fa-stamp',
+                'bg'    => 'bg-pastel-100 text-amber-900 border-pastel-300',
+                'label' => 'Progres Karya',
+            ];
+        }
+
+        if (str_contains($haystack, 'pesan') || str_contains($haystack, 'chat')) {
+            return [
+                'icon'  => 'fa-comments',
+                'bg'    => 'bg-sky-50 text-sky-800 border-sky-200',
+                'label' => 'Diskusi Pesanan',
+            ];
+        }
+
+        if (str_contains($haystack, 'refund') || str_contains($haystack, 'pengembalian')) {
+            return [
+                'icon'  => 'fa-rotate-left',
+                'bg'    => 'bg-sky-50 text-sky-800 border-sky-200',
+                'label' => 'Pengembalian Dana',
+            ];
+        }
+
         if (str_contains($haystack, 'pembayaran') || preg_match('/\bdp\b/', $haystack) || str_contains($haystack, 'pelunasan') || str_contains($haystack, 'invoice') || str_contains($haystack, 'add-on')) {
             return [
                 'icon'  => 'fa-file-invoice-dollar',
@@ -203,6 +229,14 @@ class NotificationService
                 'icon'  => 'fa-triangle-exclamation',
                 'bg'    => 'bg-red-50 text-red-800 border-red-200',
                 'label' => 'Laporan Sengketa',
+            ];
+        }
+
+        if (str_contains($haystack, 'ulasan') || str_contains($haystack, 'rating')) {
+            return [
+                'icon'  => 'fa-star',
+                'bg'    => 'bg-pastel-100 text-amber-900 border-pastel-300',
+                'label' => 'Ulasan Client',
             ];
         }
 
@@ -309,14 +343,21 @@ class NotificationService
                 $order->artist_id,
                 'Pesanan Instant Baru Masuk',
                 "Pesanan instant #{$order->order_number} dibuat oleh Client dan sedang menunggu pembayaran DP.",
-                route('artist.orders.index'),
+                route('artist.orders.show', ['order' => $order->id]),
                 'artist'
             );
+
+            $order->loadMissing('commissionMenu:id,dp_percentage');
+            $dpPercentage = $order->commissionMenu
+                ? (int) round((float) $order->commissionMenu->dp_percentage)
+                : ((float) $order->total_amount > 0
+                    ? (int) round(((float) $order->dp_amount / (float) $order->total_amount) * 100)
+                    : 50);
 
             $this->notifyUser(
                 $order->client_id,
                 'Pesanan Instant Diterima',
-                "Pesanan #{$order->order_number} otomatis diterima. Silakan selesaikan pembayaran DP 50% agar pengerjaan segera dimulai.",
+                "Pesanan #{$order->order_number} otomatis diterima. Silakan selesaikan pembayaran DP {$dpPercentage}% agar pengerjaan segera dimulai.",
                 route('user.invoices.index'),
                 'user'
             );
@@ -328,8 +369,37 @@ class NotificationService
             $order->artist_id,
             'Request Komisi Baru Masuk',
             "Client mengajukan permintaan komisi baru (#{$order->order_number}). Silakan tinjau dan konfirmasi pesanan.",
-            route('artist.orders.index'),
+            route('artist.orders.show', ['order' => $order->id]),
             'artist'
+        );
+    }
+
+    public function notifyOrderAccepted(Order $order, Invoice $dpInvoice, int $dpPercentage): void
+    {
+        $amountLabel = number_format((float) $dpInvoice->amount, 0, ',', '.');
+
+        $this->notifyUser(
+            $order->client_id,
+            'Pesanan Diterima Artist',
+            "Artist menerima permintaan komisi #{$order->order_number}. Invoice DP {$dpPercentage}% ({$dpInvoice->invoice_number}) sebesar Rp {$amountLabel} telah diterbitkan. Silakan selesaikan pembayaran DP agar pengerjaan dimulai.",
+            route('user.orders.show', ['order' => $order->id]),
+            'user'
+        );
+    }
+
+    public function notifyOrderRejected(Order $order): void
+    {
+        $cleanReason = rtrim(trim((string) $order->rejection_reason), '.');
+        if ($cleanReason === '') {
+            $cleanReason = 'Tidak memenuhi kriteria paket komisi';
+        }
+
+        $this->notifyUser(
+            $order->client_id,
+            'Permintaan Komisi Ditolak',
+            "Permintaan komisi #{$order->order_number} ditolak oleh artist. Alasan: {$cleanReason}.",
+            route('user.orders.show', ['order' => $order->id]),
+            'user'
         );
     }
 
@@ -363,14 +433,160 @@ class NotificationService
         );
     }
 
-    public function notifyNewArtistReport(ArtistReport $report, ?Order $order = null): int
+    public function notifyNewArtistReport(ArtistReport $report, ?Order $order = null, int $uniqueReportersCount = 1): int
     {
+        $report->loadMissing('artist:id,name,is_blocked');
         $orderInfo = $order ? " pada pesanan #{$order->order_number}" : '';
+        $artistName = $report->artist?->name ?? "Artist #{$report->artist_id}";
+        $isArtistBlocked = (bool) ($report->artist?->is_blocked ?? false);
+
+        if ($uniqueReportersCount > ArtistReportService::HIGH_RISK_UNIQUE_REPORTERS_THRESHOLD && ! $isArtistBlocked) {
+            return $this->notifyAdmins(
+                'Peringatan: Artist Dilaporkan > 3 Pembeli Berbeda',
+                "{$artistName} telah dilaporkan oleh {$uniqueReportersCount} pembeli berbeda{$orderInfo} (alasan terbaru: {$report->reason}). Segera audit dan pertimbangkan pemblokiran akun.",
+                route('admin.reports.index', ['status' => 'high_risk'])
+            );
+        }
 
         return $this->notifyAdmins(
             'Laporan Sengketa Baru Masuk',
-            "Terdapat laporan baru{$orderInfo} dengan alasan: {$report->reason}. Segera tinjau di menu Laporan Sengketa.",
+            "Terdapat laporan baru terhadap {$artistName}{$orderInfo} dengan alasan: {$report->reason}. Segera tinjau di menu Laporan Sengketa.",
             route('admin.reports.index')
+        );
+    }
+
+    public function notifyReportStatusUpdated(ArtistReport $report, bool $artistBlockedNow = false): void
+    {
+        $report->loadMissing('artist:id,is_blocked');
+        $reportCode = 'RPT-' . str_pad((string) $report->id, 4, '0', STR_PAD_LEFT);
+        $cleanNotes = trim((string) ($report->admin_notes ?? ''));
+        $notesSuffix = $cleanNotes !== '' ? " Catatan Admin: {$cleanNotes}" : '';
+
+        if ($report->status === 'investigating') {
+            $this->notifyUser(
+                $report->reporter_id,
+                'Laporan Sengketa Sedang Diinvestigasi',
+                "Laporan {$reportCode} sedang ditinjau dan diinvestigasi oleh Administrator.{$notesSuffix}",
+                route('user.reports.index'),
+                'user'
+            );
+
+            return;
+        }
+
+        if ($report->status === 'resolved') {
+            $blockClause = $artistBlockedNow ? ' Akun Artist terkait telah diblokir.' : '';
+            $this->notifyUser(
+                $report->reporter_id,
+                'Laporan Sengketa Selesai Ditindaklanjuti',
+                "Laporan {$reportCode} dinyatakan terbukti dan selesai ditindaklanjuti.{$blockClause}{$notesSuffix}",
+                route('user.reports.index'),
+                'user'
+            );
+
+            $isArtistBlocked = (bool) ($report->artist?->is_blocked ?? false);
+            if (! $artistBlockedNow && ! $isArtistBlocked) {
+                $this->notifyUser(
+                    $report->artist_id,
+                    'Peringatan Pelanggaran dari Administrator',
+                    "Administrator menindaklanjuti laporan sengketa terkait layanan Anda ({$reportCode}).{$notesSuffix} Harap patuhi ketentuan platform Artsy ID.",
+                    route('dashboard'),
+                    'artist'
+                );
+            }
+
+            return;
+        }
+
+        if ($report->status === 'dismissed') {
+            $this->notifyUser(
+                $report->reporter_id,
+                'Laporan Sengketa Ditutup',
+                "Laporan {$reportCode} ditutup setelah peninjauan Administrator.{$notesSuffix}",
+                route('user.reports.index'),
+                'user'
+            );
+        }
+    }
+
+    public function notifyReviewSubmitted(Review $review, Order $order): ?Notification
+    {
+        $rating = max(1, min(5, (int) $review->rating));
+        $tipAmount = (float) ($review->tip_amount ?? 0);
+        $tipClause = $tipAmount > 0
+            ? ' beserta apresiasi tip sebesar Rp ' . number_format($tipAmount, 0, ',', '.')
+            : '';
+
+        return $this->notifyUser(
+            $order->artist_id,
+            'Ulasan & Rating Baru dari Client',
+            "Client memberikan rating {$rating}/5 untuk pesanan #{$order->order_number}{$tipClause}.",
+            route('artist.orders.show', ['order' => $order->id]),
+            'artist'
+        );
+    }
+
+    public function notifyOrderCancelledByAdmin(Order $order, bool $needsRefund): void
+    {
+        $cleanReason = rtrim(trim((string) $order->admin_cancel_reason), '.');
+        if ($cleanReason === '') {
+            $cleanReason = 'Dibatalkan oleh administrator sesuai hasil tinjauan sengketa atau batas waktu';
+        }
+
+        $clientMessage = $needsRefund
+            ? "Pesanan #{$order->order_number} dibatalkan oleh Administrator. Alasan: {$cleanReason}. Silakan isi rekening bank / e-wallet tujuan pengembalian dana (refund) pada halaman detail pesanan."
+            : "Pesanan #{$order->order_number} dibatalkan oleh Administrator. Alasan: {$cleanReason}.";
+
+        $this->notifyUser(
+            $order->client_id,
+            'Pesanan Dibatalkan Administrator',
+            $clientMessage,
+            route('user.orders.show', ['order' => $order->id]),
+            'user'
+        );
+
+        $this->notifyUser(
+            $order->artist_id,
+            'Pesanan Dibatalkan Administrator',
+            "Pesanan #{$order->order_number} dihentikan dan dibatalkan oleh Administrator. Alasan: {$cleanReason}.",
+            route('artist.orders.show', ['order' => $order->id]),
+            'artist'
+        );
+    }
+
+    public function notifyOrderRefundedByAdmin(Order $order): void
+    {
+        $amountLabel = 'Rp ' . number_format((float) ($order->refund_amount ?? 0), 0, ',', '.');
+
+        $this->notifyUser(
+            $order->client_id,
+            'Pengembalian Dana (Refund) Diproses',
+            "Dana Escrow sebesar {$amountLabel} untuk pesanan #{$order->order_number} telah ditransfer kembali oleh Administrator. Anda dapat melihat bukti transfer di detail pesanan.",
+            route('user.orders.show', ['order' => $order->id]),
+            'user'
+        );
+
+        $this->notifyUser(
+            $order->artist_id,
+            'Refund Pesanan Selesai Diproses',
+            "Dana untuk pesanan #{$order->order_number} telah dikembalikan kepada Client sebesar {$amountLabel} oleh Administrator.",
+            route('artist.orders.show', ['order' => $order->id]),
+            'artist'
+        );
+    }
+
+    public function notifyClientRefundAccountSubmitted(Order $order, bool $isUpdate = false): int
+    {
+        $title = $isUpdate
+            ? 'Client Memperbarui Rekening Tujuan Refund'
+            : 'Client Mengirim Rekening Tujuan Refund';
+
+        $accountSummary = "{$order->refund_bank_name} · {$order->refund_account_number} a.n {$order->refund_account_holder}";
+
+        return $this->notifyAdmins(
+            $title,
+            "Client melampirkan rekening tujuan refund ({$accountSummary}) untuk pesanan #{$order->order_number}. Silakan transfer dan unggah bukti refund.",
+            route('admin.orders.show', ['order' => $order->id])
         );
     }
 }

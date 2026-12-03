@@ -14,8 +14,7 @@ class CatalogSeeder extends Seeder
 {
     public function run(): void
     {
-        $rara = User::where('email', 'rara@artsy.id')->firstOrFail();
-        $viandra = User::where('email', 'viandra@artsy.id')->firstOrFail();
+        $rido = User::where('email', 'rido@gmail.com')->firstOrFail();
 
         $categories = [
             'ilustrasi' => Category::updateOrCreate(
@@ -42,7 +41,7 @@ class CatalogSeeder extends Seeder
 
         $menuDefs = [
             [
-                'artist'          => $rara,
+                'artist'          => $rido,
                 'category'        => $categories['ilustrasi'],
                 'title'           => 'Ilustrasi Half-Body Anime Pastel',
                 'description'     => 'Ilustrasi karakter half-body gaya anime pastel dengan pencahayaan lembut dan resolusi tinggi 300 DPI.',
@@ -58,7 +57,7 @@ class CatalogSeeder extends Seeder
                 'addon_price'     => 100000,
             ],
             [
-                'artist'          => $rara,
+                'artist'          => $rido,
                 'category'        => $categories['chibi'],
                 'title'           => 'Avatar Chibi 2D Ekspresif',
                 'description'     => 'Avatar chibi 2D proporsi imut untuk foto profil sosial media, Discord, atau channel streaming.',
@@ -74,7 +73,7 @@ class CatalogSeeder extends Seeder
                 'addon_price'     => 50000,
             ],
             [
-                'artist'          => $viandra,
+                'artist'          => $rido,
                 'category'        => $categories['ilustrasi'],
                 'title'           => 'Ilustrasi Full-Body Semi-Realis',
                 'description'     => 'Ilustrasi karakter full-body dengan rendering semi-realis detail kostum dan efek atmosfer.',
@@ -90,7 +89,7 @@ class CatalogSeeder extends Seeder
                 'addon_price'     => 150000,
             ],
             [
-                'artist'          => $viandra,
+                'artist'          => $rido,
                 'category'        => $categories['live2d'],
                 'title'           => 'Paket Model Live2D Half-Body',
                 'description'     => 'PSD model VTuber terpisah per layer rapi (mata, mulut, rambut, pakaian) siap untuk rigging Live2D Cubism.',
@@ -147,25 +146,25 @@ class CatalogSeeder extends Seeder
 
         $portfolios = [
             [
-                'artist'      => $rara,
+                'artist'      => $rido,
                 'title'       => 'Ilustrasi Karakter Kafe Senja',
                 'image_url'   => 'https://placehold.co/800x600/FDF1A9/1E293B.png?text=Portfolio+Rara+1',
                 'description' => 'Komisi karakter original dengan palet kuning pastel hangat dan pencahayaan sore.',
             ],
             [
-                'artist'      => $rara,
+                'artist'      => $rido,
                 'title'       => 'Set Stiker & Chibi Maskot',
                 'image_url'   => 'https://placehold.co/800x600/FFF9C4/1E293B.png?text=Portfolio+Rara+2',
                 'description' => 'Kumpulan ilustrasi chibi ekspresif untuk kebutuhan komunitas streaming.',
             ],
             [
-                'artist'      => $viandra,
+                'artist'      => $rido,
                 'title'       => 'Model VTuber Cyber Pastel',
                 'image_url'   => 'https://placehold.co/800x600/FDF1A9/334155.png?text=Portfolio+Viandra+1',
                 'description' => 'Model Live2D siap rigging lengkap dengan pemisahan layer rambut dan aksesori.',
             ],
             [
-                'artist'      => $viandra,
+                'artist'      => $rido,
                 'title'       => 'Potret Semi-Realis Ksatria Cahaya',
                 'image_url'   => 'https://placehold.co/800x600/FFFDF0/1E293B.png?text=Portfolio+Viandra+2',
                 'description' => 'Ilustrasi karakter fantasi full-render untuk sampul novel digital.',

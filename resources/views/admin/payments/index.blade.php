@@ -59,9 +59,9 @@
 
                 <div class="bg-white rounded-2xl border border-stone-200/90 shadow-2xs p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
-                        <h2 class="text-xl sm:text-2xl font-black font-heading text-slate-dark mt-1.5">
+                        <h1 class="text-xl sm:text-2xl font-black font-heading text-slate-dark">
                             Audit Transaksi
-                        </h2>
+                        </h1>
                         <p class="text-xs sm:text-sm text-slate-muted mt-0.5">
                             Pantau alur dana escrow, status pembayaran, dan semua transaksi.
                         </p>
@@ -80,15 +80,10 @@
                                 <span>Ekspor CSV ({{ $payments->total() }})</span>
                             </a>
                         @endif
-                        <a href="{{ route('admin.payments.index') }}"
-                            class="cursor-pointer min-h-11 sm:min-h-0 px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-dark font-bold text-xs font-heading transition flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-dark">
-                            <i class="fa-solid fa-rotate text-xs" aria-hidden="true"></i>
-                            <span>Refresh</span>
-                        </a>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                     <div class="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200/90 shadow-2xs flex items-center justify-between gap-2">
                         <div class="min-w-0">
                             <span class="text-[11px] sm:text-xs text-slate-muted font-medium block">Dana Masuk Escrow</span>
@@ -116,18 +111,6 @@
                         </div>
                         <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-sky-50 text-sky-800 border border-sky-200 flex items-center justify-center shrink-0">
                             <i class="fa-solid fa-clock text-sm sm:text-base" aria-hidden="true"></i>
-                        </div>
-                    </div>
-
-                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200/90 shadow-2xs flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <span class="text-[11px] sm:text-xs text-slate-muted font-medium block">Transaksi Berhasil</span>
-                            <span class="text-xl sm:text-2xl font-black font-heading text-emerald-800 mt-1 block tabular-nums">
-                                {{ $stats['success_count'] }}
-                            </span>
-                        </div>
-                        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-pastel-100 text-amber-900 border border-pastel-300 flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-file-invoice-dollar text-sm sm:text-base" aria-hidden="true"></i>
                         </div>
                     </div>
 
@@ -200,19 +183,19 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="text-[11px] font-bold font-heading text-slate-muted uppercase tracking-wider mr-1">Jenis Invoice:</span>
                             <a href="{{ route('admin.payments.index', ['status' => $status, 'invoice_type' => 'all', 'search' => $search, 'date_from' => $dateFrom, 'date_to' => $dateTo]) }}"
-                                class="px-3 py-1.5 rounded-lg font-heading font-semibold transition {{ $invoiceType === 'all' ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-stone-100 text-slate-body hover:bg-stone-200' }}">
+                                class="px-3 py-1.5 rounded-lg font-heading font-semibold transition {{ $invoiceType === 'all' ? 'bg-pastel-200 text-slate-dark border border-pastel-300' : 'bg-stone-100 text-slate-body hover:bg-stone-200' }}">
                                 Semua Jenis ({{ $invoiceTypeCounts['all'] }})
                             </a>
                             <a href="{{ route('admin.payments.index', ['status' => $status, 'invoice_type' => 'dp', 'search' => $search, 'date_from' => $dateFrom, 'date_to' => $dateTo]) }}"
-                                class="px-3 py-1.5 rounded-lg font-heading font-semibold transition {{ $invoiceType === 'dp' ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-stone-100 text-slate-body hover:bg-stone-200' }}">
+                                class="px-3 py-1.5 rounded-lg font-heading font-semibold transition {{ $invoiceType === 'dp' ? 'bg-pastel-200 text-slate-dark border border-pastel-300' : 'bg-stone-100 text-slate-body hover:bg-stone-200' }}">
                                 DP ({{ $invoiceTypeCounts['dp'] }})
                             </a>
                             <a href="{{ route('admin.payments.index', ['status' => $status, 'invoice_type' => 'final', 'search' => $search, 'date_from' => $dateFrom, 'date_to' => $dateTo]) }}"
-                                class="px-3 py-1.5 rounded-lg font-heading font-semibold transition {{ $invoiceType === 'final' ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-stone-100 text-slate-body hover:bg-stone-200' }}">
+                                class="px-3 py-1.5 rounded-lg font-heading font-semibold transition {{ $invoiceType === 'final' ? 'bg-pastel-200 text-slate-dark border border-pastel-300' : 'bg-stone-100 text-slate-body hover:bg-stone-200' }}">
                                 Pelunasan ({{ $invoiceTypeCounts['final'] }})
                             </a>
                             <a href="{{ route('admin.payments.index', ['status' => $status, 'invoice_type' => 'dynamic', 'search' => $search, 'date_from' => $dateFrom, 'date_to' => $dateTo]) }}"
-                                class="px-3 py-1.5 rounded-lg font-heading font-semibold transition {{ $invoiceType === 'dynamic' ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-stone-100 text-slate-body hover:bg-stone-200' }}">
+                                class="px-3 py-1.5 rounded-lg font-heading font-semibold transition {{ $invoiceType === 'dynamic' ? 'bg-pastel-200 text-slate-dark border border-pastel-300' : 'bg-stone-100 text-slate-body hover:bg-stone-200' }}">
                                 Dynamic Add-on ({{ $invoiceTypeCounts['dynamic'] }})
                             </a>
                         </div>
@@ -639,7 +622,7 @@
 
             <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-900 space-y-1 leading-relaxed">
                 <p id="approve-summary-text" class="font-bold">-</p>
-                <p>Gunakan aksi ini jika dana sudah terkonfirmasi masuk di dashboard Midtrans namun webhook belum memperbarui status. Menyetujui transaksi akan menandai invoice sebagai lunas, menggerakkan status pesanan ke tahap berikutnya, dan mengirim notifikasi ke Client serta Artist.</p>
+                <p>Gunakan aksi ini jika dana sudah terkonfirmasi masuk di dashboard Midtrans namun status pembayaran di sistem belum berubah otomatis. Menyetujui transaksi akan menandai invoice sebagai lunas, menggerakkan status pesanan ke tahap berikutnya, dan mengirim notifikasi ke Client serta Artist.</p>
             </div>
 
             <form id="approvePaymentForm" action="" method="POST" class="space-y-4">

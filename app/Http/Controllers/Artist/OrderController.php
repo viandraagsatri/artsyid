@@ -3,49 +3,56 @@
 namespace App\Http\Controllers\Artist;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Artist\RejectOrderRequest;
+use App\Models\Order;
+use App\Services\OrderService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class OrderController extends Controller
 {
-    public function index()
+    public function __construct(
+        private readonly OrderService $orderService
+    ) {
+    }
+
+    public function index(Request $request): View
     {
-        $artist = auth()->user();
+        $data = $this->orderService->getArtistOrdersData(
+            $request->user(),
+            $request->only(['filter', 'search'])
+        );
 
-        $orders = $artist->ordersAsArtist()
-            ->with([
-                'client',
-                'commissionMenu',
-                'addons'
-            ])
-            ->latest()
-            ->get();
+        return view('artist.orders.index', $data);
+    }
 
-        $pendingCount = $artist->ordersAsArtist()
-            ->where('status', 'pending_review')
-            ->count();
+    public function show(Request $request, Order $order): View
+    {
+        $data = $this->orderService->getArtistOrderDetailData($request->user(), $order);
 
-        $progressCount = $artist->ordersAsArtist()
-            ->whereIn('status', [
-                'on_progress',
-                'review',
-                'revision'
-            ])
-            ->count();
+        return view('artist.orders.show', $data);
+    }
 
-        $paymentCount = $artist->ordersAsArtist()
-            ->where('status', 'awaiting_final_payment')
-            ->count();
+    public function accept(Request $request, Order $order): RedirectResponse
+    {
+        $accepted = $this->orderService->acceptOrderByArtist($request->user(), $order);
 
-        $completedCount = $artist->ordersAsArtist()
-            ->where('status', 'completed')
-            ->count();
+        return redirect()
+            ->route('artist.orders.show', ['order' => $accepted->id])
+            ->with('success', "Pesanan #{$accepted->order_number} berhasil diterima dan invoice DP sudah diterbitkan untuk client.");
+    }
 
-        return view('artist.orders.index', compact(
-            'orders',
-            'pendingCount',
-            'progressCount',
-            'paymentCount',
-            'completedCount'
-        ));
+    public function reject(RejectOrderRequest $request, Order $order): RedirectResponse
+    {
+        $rejected = $this->orderService->rejectOrderByArtist(
+            $request->user(),
+            $order,
+            $request->validated('rejection_reason')
+        );
+
+        return redirect()
+            ->route('artist.orders.show', ['order' => $rejected->id])
+            ->with('success', "Permintaan pesanan #{$rejected->order_number} telah ditolak dan slot paket komisi dikembalikan.");
     }
 }

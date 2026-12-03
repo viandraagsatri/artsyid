@@ -33,7 +33,7 @@
                 </div>
 
                 <div class="flex items-center gap-2">
-                    @if (auth()->check() && auth()->user()->role !== "artist")
+                    @if (auth()->check() && auth()->user()->role === 'user')
                         <a href="{{ route('register.artist') }}"
                             class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-dark bg-stone-100 hover:bg-pastel-100 border border-stone-200 transition-all font-heading">
                             <span>Daftar Jadi Artist</span>
@@ -41,7 +41,7 @@
                     @endif
                     @auth
                         @include('layouts.partials.notification-bell')
-                        <div class="relative" x-data="{ open: false }">
+                        <div class="relative">
                             <a href="{{ route('dashboard') }}"
                                 class="flex items-center gap-2 p-1.5 pr-3 rounded-full hover:bg-stone-100 transition border border-stone-200">
                                 @if(auth()->user()->avatar_url)
@@ -89,7 +89,7 @@
                         class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-dark hover:bg-pastel-100 transition">
                         Kategori Seni
                     </a>
-                    <a href="#cara-kerja"
+                    <a href="/#cara-kerja"
                         class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-dark hover:bg-pastel-100 transition">
                         Cara Kerja Escrow
                     </a>
@@ -98,7 +98,7 @@
                         Keunggulan
                     </a>
                     <div class="pt-3 mt-2 border-t border-stone-100 flex flex-col gap-2">
-                        @if (auth()->check() && auth()->user()->role !== "artist")
+                        @if (auth()->check() && auth()->user()->role === 'user')
                             <a href="{{ route('register.artist') }}"
                                 class="w-full text-center px-4 py-2.5 rounded-xl text-xs font-bold text-slate-dark bg-pastel-100 hover:bg-pastel-200 border border-pastel-200 transition">
                                 Daftar Jadi Artist
@@ -163,21 +163,36 @@
                 <i class="fa-solid fa-bars-staggered text-lg"></i>
             </button>
             <div>
-                <h1 class="text-base sm:text-lg font-extrabold font-heading text-slate-dark tracking-tight">
-                    @auth
-                        @switch(auth()->user()->role)
-                            @case('admin')
-                                Dashboard Admin
-                                @break
-                            @case('user')
-                                Dashboard Client
-                                @break
-                            @case('artist')
-                                Dashboard Artist
-                                @break
-                        @endswitch
-                    @endauth
-                </h1>
+                @php
+                    $internalPageTitle = match (true) {
+                        request()->routeIs('admin.payouts.*') => 'Pencairan Dana (Payout)',
+                        request()->routeIs('admin.payments.*') => 'Audit Transaksi',
+                        request()->routeIs('admin.orders.*') => 'Semua Pesanan',
+                        request()->routeIs('admin.applications.*') => 'Verifikasi Artist',
+                        request()->routeIs('admin.reports.*') => 'Laporan Sengketa',
+                        request()->routeIs('admin.users.*') => 'Kelola Pengguna',
+                        request()->routeIs('artist.orders.*') => 'Pesanan Masuk',
+                        request()->routeIs('artist.tracker.*') => 'Progres Pengerjaan',
+                        request()->routeIs('artist.payouts.*') => 'Pencairan Dana',
+                        request()->routeIs('artist.menus.*') => 'Paket Menu Komisi',
+                        request()->routeIs('artist.portfolios.*') => 'Galeri Portofolio',
+                        request()->routeIs('user.orders.create') => 'Buat Pesanan Komisi',
+                        request()->routeIs('user.orders.*') => 'Pesanan Saya',
+                        request()->routeIs('user.invoices.*') => 'Tagihan & Escrow',
+                        request()->routeIs('user.completed.*') => 'Karya Selesai',
+                        request()->routeIs('user.reports.*') => 'Laporan Saya',
+                        request()->routeIs('notifications.*') => 'Notifikasi',
+                        request()->routeIs('profile*') => 'Profil Saya',
+                        default => match (auth()->user()?->role) {
+                            'admin' => 'Dashboard Admin',
+                            'artist' => 'Dashboard Artist',
+                            default => 'Dashboard Client',
+                        },
+                    };
+                @endphp
+                <p class="text-sm sm:text-base font-extrabold font-heading text-slate-dark tracking-tight">
+                    {{ $internalPageTitle }}
+                </p>
             </div>
         </div>
 

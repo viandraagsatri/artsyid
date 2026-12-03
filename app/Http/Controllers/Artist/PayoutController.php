@@ -3,47 +3,24 @@
 namespace App\Http\Controllers\Artist;
 
 use App\Http\Controllers\Controller;
-use App\Services\ArtistPayoutService;
+use App\Services\PayoutService;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class PayoutController extends Controller
 {
-    
-public function index()
+    public function __construct(
+        private readonly PayoutService $payoutService
+    ) {
+    }
+
+    public function index(Request $request): View
     {
-        $user = auth()->user();
-        $artist = $user->artistProfile;
+        $data = $this->payoutService->getArtistPayoutsData(
+            $request->user(),
+            $request->only(['status', 'search'])
+        );
 
-        $payouts = $user->payouts()
-            ->with(['order.client'])
-            ->latest('created_at')
-            ->get();
-
-        $pendingPayouts = $payouts->where('status', 'pending');
-        $processedPayouts = $payouts->where('status', 'processed');
-
-        $pendingDpCount = $pendingPayouts
-            ->where('payout_stage', 'dp')
-            ->count();
-
-        $pendingFinalCount = $pendingPayouts
-            ->where('payout_stage', 'final')
-            ->count();
-
-        $completedPayoutCount = $payouts
-            ->where('status', 'processed')
-            ->count();
-            
-        $pendingTotal = $pendingPayouts->sum('amount');
-        $processedTotal = $processedPayouts->sum('amount');
-
-        return view('artist.payouts.index', compact(
-            'artist',
-            'payouts',
-            'pendingDpCount',
-            'pendingFinalCount',
-            'completedPayoutCount',
-            'pendingTotal',
-            'processedTotal'
-        ));
+        return view('artist.payouts.index', $data);
     }
 }

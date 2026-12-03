@@ -20,6 +20,13 @@
         </div>
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            @if (session('error'))
+                <div class="mb-6 p-4 rounded-2xl bg-status-danger-bg border border-status-danger-border text-status-danger-text text-xs sm:text-sm font-medium flex items-center gap-3">
+                    <i class="fa-solid fa-circle-exclamation shrink-0" aria-hidden="true"></i>
+                    <span>{{ session('error') }}</span>
+                </div>
+            @endif
+
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 <div class="lg:col-span-8 flex flex-col gap-8">
                     <!-- Galeri Sampel -->
@@ -36,20 +43,6 @@
                                     <p class="text-xs font-medium">Artist belum menambahkan gambar sampel untuk paket ini.</p>
                                 </div>
                             @endif
-
-                            <div class="absolute top-3 left-3 flex flex-wrap gap-2">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-dark/85 backdrop-blur-xs text-white text-[11px] font-bold">
-                                    <i class="fa-solid fa-palette text-amber-400" aria-hidden="true"></i>
-                                    {{ $detail['category_name'] }}
-                                </span>
-                            </div>
-
-                            <div class="absolute bottom-3 right-3">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-dark/75 backdrop-blur-xs text-stone-100 text-[11px]">
-                                    <i class="fa-solid fa-shield-halved text-amber-400" aria-hidden="true"></i>
-                                    Escrow &amp; Watermark Protected
-                                </span>
-                            </div>
                         </div>
 
                         @if (count($samples) > 1)
@@ -118,15 +111,18 @@
 
                             <div class="flex items-center gap-3 shrink-0">
                                 <div class="sm:text-right sm:border-l sm:border-stone-100 sm:pl-4">
-                                    <span class="text-[10px] text-slate-muted uppercase font-heading block">Slot Paket</span>
-                                    <span class="text-xs font-bold {{ $detail['is_open_slot'] ? 'text-status-success-text' : 'text-amber-800' }}">
-                                        {{ $detail['is_open_slot'] ? $detail['available_slots'] . ' Tersedia' : 'Penuh (0)' }}
-                                    </span>
-                                </div>
-                                <div class="sm:text-right border-l border-stone-100 pl-4">
                                     <span class="text-[10px] text-slate-muted uppercase font-heading block">Pesanan Selesai</span>
                                     <span class="text-xs font-bold text-slate-dark tabular-nums">{{ $detail['artist_completed_orders'] }} Selesai</span>
                                 </div>
+                                @if (! empty($detail['can_report_artist']))
+                                    <div class="sm:border-l sm:border-stone-100 sm:pl-4">
+                                        <a href="{{ $detail['report_artist_url'] }}"
+                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-status-danger-bg hover:bg-rose-100 border border-status-danger-border text-[11px] font-bold font-heading text-status-danger-text transition">
+                                            <i class="fa-solid fa-flag text-[10px]" aria-hidden="true"></i>
+                                            <span>Laporkan Artist</span>
+                                        </a>
+                                    </div>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -355,16 +351,6 @@
                                 </div>
                             </div>
 
-                            <div class="mt-4 p-3 bg-emerald-50/70 rounded-xl border border-emerald-200/80 text-xs text-emerald-900 flex items-start gap-2.5">
-                                <i class="fa-solid fa-shield-halved text-emerald-700 text-sm mt-0.5 shrink-0" aria-hidden="true"></i>
-                                <div>
-                                    <span class="font-bold block font-heading">Escrow Payment (DP {{ $detail['dp_percentage'] }}%)</span>
-                                    <span class="text-[11px] text-emerald-800/90">
-                                        Anda membayar <strong>DP {{ $detail['dp_percentage'] }}%</strong> saat order diterima. Sisa tagihan dibayar setelah karya akhir disetujui.
-                                    </span>
-                                </div>
-                            </div>
-
                             <div class="mt-6">
                                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-dark mb-3 font-heading flex items-center justify-between">
                                     <span>Pilih Add-ons Opsional</span>
@@ -377,6 +363,7 @@
                                             <label class="addon-item flex items-start gap-3 p-3 rounded-xl border border-stone-200 hover:border-pastel-400 hover:bg-pastel-50/50 cursor-pointer transition select-none">
                                                 <input type="checkbox"
                                                     class="addon-checkbox mt-1 rounded accent-amber-500 focus:ring-amber-400 cursor-pointer"
+                                                    data-addon-id="{{ $addon['id'] }}"
                                                     data-price="{{ $addon['price'] }}">
                                                 <div class="grow min-w-0">
                                                     <div class="flex items-center justify-between gap-2">
@@ -399,7 +386,7 @@
 
                             <div class="mt-6 pt-5 border-t border-stone-100 space-y-2.5 text-xs">
                                 <div class="flex items-center justify-between text-slate-muted">
-                                    <span>Harga Dasar Layanan</span>
+                                    <span>Paket Dasar</span>
                                     <span class="font-medium text-slate-dark tabular-nums">Rp {{ number_format($detail['base_price'], 0, ',', '.') }}</span>
                                 </div>
                                 <div class="flex items-center justify-between text-slate-muted">
@@ -411,15 +398,18 @@
                                     <span class="font-extrabold text-slate-dark font-heading tabular-nums" id="calc-total">Rp {{ number_format($detail['base_price'], 0, ',', '.') }}</span>
                                 </div>
 
-                                <div class="p-3 bg-pastel-100 rounded-xl border border-pastel-300 mt-3 flex items-center justify-between gap-2">
-                                    <div>
+                                <div class="p-3 bg-pastel-100 rounded-xl border border-pastel-300 mt-3 space-y-1">
+                                    <div class="flex items-center justify-between gap-2">
                                         <span class="text-[10px] uppercase font-bold text-amber-900 font-heading block">
                                             Tagihan DP {{ $detail['dp_percentage'] }}% di Awal
                                         </span>
+                                        <span class="text-base font-black font-heading text-slate-dark tabular-nums" id="calc-dp">
+                                            Rp {{ number_format($detail['initial_dp_amount'], 0, ',', '.') }}
+                                        </span>
                                     </div>
-                                    <span class="text-base font-black font-heading text-slate-dark tabular-nums" id="calc-dp">
-                                        Rp {{ number_format($detail['initial_dp_amount'], 0, ',', '.') }}
-                                    </span>
+                                    <p class="text-[11px] text-amber-900/90 leading-snug">
+                                        Dana ditahan di Escrow; sisa dibayar setelah karya akhir disetujui.
+                                    </p>
                                 </div>
                             </div>
                         </div>
@@ -427,6 +417,8 @@
                         <div class="mt-6 pt-4 border-t border-stone-100 flex flex-col gap-2.5">
                             @if ($cta['mode'] === 'link')
                                 <a href="{{ $cta['url'] }}"
+                                    id="detail-order-cta"
+                                    data-base-url="{{ $cta['url'] }}"
                                     class="w-full min-h-11 py-3.5 px-4 rounded-xl bg-pastel-200 hover:bg-pastel-300 border border-pastel-300 text-slate-dark font-bold text-xs sm:text-sm font-heading shadow-xs hover:shadow-sm transition flex items-center justify-center gap-2 text-center">
                                     <i class="fa-solid fa-paper-plane text-xs" aria-hidden="true"></i>
                                     <span>{{ $cta['label'] }}</span>
@@ -506,6 +498,24 @@
                 });
             });
 
+            function syncOrderCtaUrl() {
+                const ctaLink = document.getElementById('detail-order-cta');
+                if (!ctaLink) return;
+
+                const baseUrl = ctaLink.getAttribute('data-base-url');
+                if (!baseUrl || !baseUrl.includes('/user/orders/create/')) return;
+
+                const url = new URL(baseUrl, window.location.origin);
+                addonCheckboxes.forEach(function (cb) {
+                    const addonId = cb.getAttribute('data-addon-id');
+                    if (cb.checked && addonId) {
+                        url.searchParams.append('addons[]', addonId);
+                    }
+                });
+
+                ctaLink.setAttribute('href', url.toString());
+            }
+
             function calculateTotal() {
                 const basePrice = Number(calculatorConfig.basePrice || 0);
                 const dpPercentage = calculatorConfig.dpPercentage !== undefined && calculatorConfig.dpPercentage !== null
@@ -525,6 +535,7 @@
                 if (calcAddonsEl) calcAddonsEl.textContent = formatRupiah(addonsTotal);
                 if (calcTotalEl) calcTotalEl.textContent = formatRupiah(grandTotal);
                 if (calcDpEl) calcDpEl.textContent = formatRupiah(dpAmount);
+                syncOrderCtaUrl();
             }
 
             addonCheckboxes.forEach(function (cb) {

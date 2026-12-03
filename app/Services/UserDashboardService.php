@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\User;
+use App\Services\Concerns\InteractsWithCatalogData;
 use Illuminate\Database\Eloquent\Collection;
 
 class UserDashboardService
@@ -17,6 +18,11 @@ class UserDashboardService
         'revision',
         'awaiting_final_payment',
     ];
+
+    public function __construct(
+        private readonly WatermarkService $watermarkService
+    ) {
+    }
 
     public function getMetrics(User $client): array
     {
@@ -31,7 +37,7 @@ class UserDashboardService
         $escrowBalance = Payment::whereHas('invoice', function ($q) use ($activeOrderIds) {
                 $q->whereIn('order_id', $activeOrderIds);
             })
-            ->whereIn('payment_status', ['settlement', 'capture', 'success'])
+            ->whereIn('payment_status', AdminPaymentService::SUCCESS_STATUSES)
             ->sum('amount');
 
         $waitingApprovalCount = Order::where('client_id', $client->id)
@@ -97,6 +103,35 @@ class UserDashboardService
         $actionOrder = $this->getActionRequiredOrder($client);
         $activeOrders = $this->getActiveOrders($client);
 
-        return compact('metrics', 'actionOrder', 'activeOrders', 'client');
+        $actionOrderUrl = null;
+        if ($actionOrder) {
+            $actionOrderUrl = in_array($actionOrder->status, ['awaiting_dp', 'awaiting_final_payment'], true)
+                ? route('user.invoices.index', ['search' => $actionOrder->order_number])
+                : route('user.orders.show', ['order' => $actionOrder->id]);
+        }
+
+        $trackPreviewUrls = [];
+        foreach ($activeOrders as $order) {
+            foreach ($order->tracks as $track) {
+                $path = (string) ($track->watermarked_image_url ?? '');
+                if ($path === '') {
+                    continue;
+                }
+
+                if ($this->watermarkService->isValidWatermarkedPath($path, (int) $order->id)) {
+                    $trackPreviewUrls[$track->id] = route('orders.tracks.preview', [
+                        'order' => $order->id,
+                        'track' => $track->id,
+                    ]);
+                } else {
+                    $safePublicUrl = InteractsWithCatalogData::resolveSafeImageUrl($path);
+                    if ($safePublicUrl !== null) {
+                        $trackPreviewUrls[$track->id] = $safePublicUrl;
+                    }
+                }
+            }
+        }
+
+        return compact('metrics', 'actionOrder', 'actionOrderUrl', 'activeOrders', 'client', 'trackPreviewUrls');
     }
 }

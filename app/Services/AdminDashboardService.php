@@ -38,7 +38,22 @@ class AdminDashboardService
         $completedOrdersCount = Order::where('status', 'completed')->count();
         $totalUsersCount = User::where('role', 'user')->count();
         $totalArtistsCount = User::where('role', 'artist')->count();
-        $pendingReportsCount = ArtistReport::where('status', 'pending')->count();
+        $pendingReportsCount = ArtistReport::whereIn('status', ['pending', 'investigating'])->count();
+
+        $needsRefundOrders = Order::where('status', 'cancelled')
+            ->whereNull('refunded_at')
+            ->whereHas('invoices', fn ($q) => $q->where('status', 'paid'))
+            ->whereRaw(
+                "COALESCE((SELECT SUM(amount) FROM invoices WHERE invoices.order_id = orders.id AND invoices.status = 'paid'), 0) > COALESCE((SELECT SUM(amount) FROM payouts WHERE payouts.order_id = orders.id AND payouts.status = 'processed'), 0) + 0.009"
+            )
+            ->withSum(['invoices as paid_sum' => fn ($q) => $q->where('status', 'paid')], 'amount')
+            ->withSum(['payouts as processed_payout_sum' => fn ($q) => $q->where('status', 'processed')], 'amount')
+            ->get(['id']);
+
+        $needsRefundOrdersCount = $needsRefundOrders->count();
+        $needsRefundOrdersAmount = (float) $needsRefundOrders->sum(
+            fn (Order $item): float => max(0.0, (float) ($item->paid_sum ?? 0) - (float) ($item->processed_payout_sum ?? 0))
+        );
 
         return [
             'pendingApplicationsCount' => $pendingApplicationsCount,
@@ -50,6 +65,8 @@ class AdminDashboardService
             'totalUsersCount'          => $totalUsersCount,
             'totalArtistsCount'        => $totalArtistsCount,
             'pendingReportsCount'      => $pendingReportsCount,
+            'needsRefundOrdersCount'   => $needsRefundOrdersCount,
+            'needsRefundOrdersAmount'  => $needsRefundOrdersAmount,
         ];
     }
 
@@ -58,6 +75,19 @@ class AdminDashboardService
         $metrics = $this->getMetrics();
 
         $items = [];
+
+        if ($metrics['needsRefundOrdersCount'] > 0) {
+            $refundLabel = 'Rp ' . number_format($metrics['needsRefundOrdersAmount'], 0, ',', '.');
+            $items[] = [
+                'type'        => 'refund',
+                'title'       => "{$metrics['needsRefundOrdersCount']} Pesanan Dibatalkan Menunggu Refund Manual ({$refundLabel})",
+                'description' => 'Pesanan dibatalkan memiliki dana Escrow lunas yang perlu segera ditransfer kembali kepada Client.',
+                'link'        => route('admin.orders.index', ['status' => 'needs_refund']),
+                'icon'        => 'fa-solid fa-rotate-left',
+                'badge'       => 'Refund Manual',
+                'color'       => 'rose',
+            ];
+        }
 
         if ($metrics['pendingApplicationsCount'] > 0) {
             $items[] = [

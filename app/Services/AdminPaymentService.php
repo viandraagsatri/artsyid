@@ -4,9 +4,7 @@ namespace App\Services;
 
 use App\Models\Invoice;
 use App\Models\Order;
-use App\Models\OrderTrack;
 use App\Models\Payment;
-use App\Models\Payout;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -17,7 +15,8 @@ use Illuminate\Support\Facades\DB;
 class AdminPaymentService
 {
     public function __construct(
-        private NotificationService $notificationService
+        private NotificationService $notificationService,
+        private OrderService $orderService
     ) {}
     public const ALLOWED_STATUS_FILTERS = ['all', 'pending', 'success', 'failed'];
 
@@ -276,10 +275,10 @@ class AdminPaymentService
             ];
         }
 
-        if ($invoice->invoice_type === 'dynamic' && $order->status === 'completed') {
+        if ($invoice->invoice_type === 'dynamic') {
             return [
                 'allowed' => false,
-                'reason'  => 'Invoice Dynamic Add-on tidak dapat disetujui secara manual setelah pesanan selesai.',
+                'reason'  => 'Invoice Dynamic Add-on tidak dibayar langsung; nominalnya diakumulasikan ke tagihan pelunasan akhir setelah disetujui client.',
             ];
         }
 
@@ -521,7 +520,7 @@ class AdminPaymentService
                 'paid_at' => $effectivePaidAt,
             ]);
 
-            $this->advanceOrderAfterInvoicePaid($lockedInvoice, $lockedOrder);
+            $this->orderService->advanceOrderAfterInvoicePaid($lockedInvoice, $lockedOrder);
 
             return $lockedPayment->fresh([
                 'invoice.items',
@@ -592,112 +591,6 @@ class AdminPaymentService
         });
     }
 
-    private function advanceOrderAfterInvoicePaid(Invoice $invoice, Order $order): void
-    {
-        if ($invoice->invoice_type === 'dp') {
-            if ($order->status === 'awaiting_dp') {
-                $order->update(['status' => 'on_progress']);
-            }
-
-            if ($order->tracks()->count() === 0) {
-                foreach ([
-                    1 => 'Sketsa',
-                    2 => 'Line Art',
-                    3 => 'Coloring',
-                    4 => 'Rendering',
-                ] as $stepOrder => $stageName) {
-                    OrderTrack::create([
-                        'order_id'   => $order->id,
-                        'step_order' => $stepOrder,
-                        'stage_name' => $stageName,
-                        'status'     => 'pending',
-                    ]);
-                }
-            }
-
-            $this->notificationService->notifyUser(
-                $order->client_id,
-                'Pembayaran DP Terverifikasi',
-                "Pembayaran DP untuk pesanan #{$order->order_number} ({$invoice->invoice_number}) telah diverifikasi. Dana aman di Escrow dan pengerjaan dimulai.",
-                route('user.orders.index'),
-                'user'
-            );
-
-            $this->notificationService->notifyUser(
-                $order->artist_id,
-                'DP Pesanan Masuk Escrow',
-                "Client telah melunasi DP untuk pesanan #{$order->order_number}. Silakan mulai mengerjakan tahap Sketsa.",
-                route('artist.orders.index'),
-                'artist'
-            );
-
-            return;
-        }
-
-        if ($invoice->invoice_type === 'final') {
-            if ($order->status === 'awaiting_final_payment') {
-                $order->update(['status' => 'completed']);
-            }
-
-            $hasFinalPayout = Payout::where('order_id', $order->id)
-                ->where('payout_stage', 'final')
-                ->exists();
-
-            if (!$hasFinalPayout) {
-                $alreadyQueued = (float) Payout::where('order_id', $order->id)->sum('amount');
-                $paidInvoicesTotal = (float) Invoice::where('order_id', $order->id)
-                    ->where('status', 'paid')
-                    ->sum('amount');
-                $remainingPayout = $paidInvoicesTotal - $alreadyQueued;
-                $payoutAmount = $remainingPayout > 0.01 ? $remainingPayout : (float) $invoice->amount;
-
-                $finalPayout = Payout::create([
-                    'artist_id'    => $order->artist_id,
-                    'order_id'     => $order->id,
-                    'payout_stage' => 'final',
-                    'amount'       => $payoutAmount,
-                    'status'       => 'pending',
-                ]);
-
-                $this->notificationService->notifyPayoutQueued($finalPayout, $order);
-            }
-
-            $this->notificationService->notifyUser(
-                $order->client_id,
-                'Pelunasan Selesai & Karya Siap Diunduh',
-                "Pelunasan untuk pesanan #{$order->order_number} ({$invoice->invoice_number}) telah terverifikasi. Berkas karya final tanpa watermark kini tersedia.",
-                route('user.completed.index'),
-                'user'
-            );
-
-            $this->notificationService->notifyUser(
-                $order->artist_id,
-                'Pelunasan Client Masuk Antrean Payout',
-                "Pesanan #{$order->order_number} telah dilunasi Client. Pencairan dana komisi penuh sedang diantrekan ke Administrator.",
-                route('artist.payouts.index'),
-                'artist'
-            );
-
-            return;
-        }
-
-        $this->notificationService->notifyUser(
-            $order->client_id,
-            'Pembayaran Add-on Terverifikasi',
-            "Pembayaran invoice tambahan {$invoice->invoice_number} untuk pesanan #{$order->order_number} telah diverifikasi.",
-            route('user.invoices.index'),
-            'user'
-        );
-
-        $this->notificationService->notifyUser(
-            $order->artist_id,
-            'Invoice Tambahan Telah Dibayar',
-            "Client telah melunasi invoice tambahan {$invoice->invoice_number} untuk pesanan #{$order->order_number}.",
-            route('artist.orders.index'),
-            'artist'
-        );
-    }
-
     private function applyStatusFilter(Builder $query, string $statusFilter): void
     {
         if ($statusFilter === 'pending') {
@@ -712,7 +605,7 @@ class AdminPaymentService
     private function applyDateRangeFilter(Builder $query, ?string $dateFrom, ?string $dateTo): void
     {
         $normalized = $this->normalizeDateRange($dateFrom, $dateTo);
-        $appTimezone = (string) config('app.timezone', 'UTC');
+        $appTimezone = (string) config('app.timezone', 'Asia/Jakarta');
 
         if ($normalized['date_from'] !== '') {
             $start = Carbon::createFromFormat('Y-m-d', $normalized['date_from'], 'Asia/Jakarta')
@@ -738,26 +631,27 @@ class AdminPaymentService
             return;
         }
 
-        $term = '%' . mb_strtolower($trimmedSearch) . '%';
+        $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($trimmedSearch, 'UTF-8'));
+        $term = '%' . $escaped . '%';
         $query->where(function (Builder $q) use ($term) {
-            $q->whereRaw('LOWER(COALESCE(transaction_id, \'\')) LIKE ?', [$term])
-                ->orWhereRaw('LOWER(COALESCE(payment_method, \'\')) LIKE ?', [$term])
+            $q->whereRaw("LOWER(COALESCE(transaction_id, '')) LIKE ? ESCAPE '!'", [$term])
+                ->orWhereRaw("LOWER(COALESCE(payment_method, '')) LIKE ? ESCAPE '!'", [$term])
                 ->orWhereHas('invoice', function (Builder $iq) use ($term) {
                     $iq->where(function (Builder $innerInv) use ($term) {
-                        $innerInv->whereRaw('LOWER(invoice_number) LIKE ?', [$term])
+                        $innerInv->whereRaw("LOWER(invoice_number) LIKE ? ESCAPE '!'", [$term])
                             ->orWhereHas('order', function (Builder $oq) use ($term) {
                                 $oq->where(function (Builder $innerOrd) use ($term) {
-                                    $innerOrd->whereRaw('LOWER(order_number) LIKE ?', [$term])
+                                    $innerOrd->whereRaw("LOWER(order_number) LIKE ? ESCAPE '!'", [$term])
                                         ->orWhereHas('client', function (Builder $uq) use ($term) {
                                             $uq->where(function (Builder $u) use ($term) {
-                                                $u->whereRaw('LOWER(name) LIKE ?', [$term])
-                                                    ->orWhereRaw('LOWER(email) LIKE ?', [$term]);
+                                                $u->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", [$term])
+                                                    ->orWhereRaw("LOWER(email) LIKE ? ESCAPE '!'", [$term]);
                                             });
                                         })
                                         ->orWhereHas('artist', function (Builder $aq) use ($term) {
                                             $aq->where(function (Builder $a) use ($term) {
-                                                $a->whereRaw('LOWER(name) LIKE ?', [$term])
-                                                    ->orWhereRaw('LOWER(email) LIKE ?', [$term]);
+                                                $a->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", [$term])
+                                                    ->orWhereRaw("LOWER(email) LIKE ? ESCAPE '!'", [$term]);
                                             });
                                         });
                                 });

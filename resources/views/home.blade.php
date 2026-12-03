@@ -12,7 +12,7 @@
                     </h1>
 
                     <p class="mt-4 text-sm sm:text-base text-slate-body leading-relaxed max-w-2xl mx-auto">
-                        Hubungkan ide kreatifmu langsung dengan artist profesional, modeler Live2D, dan kreator 3D lokal. Dana DP dan pelunasan aman tertampung di sistem sampai setiap tahap karya kamu setujui.
+                        Temukan ilustrator, modeler Live2D, dan kreator 3D lokal pilihanmu. Pembayaran ditahan aman di rekening Escrow sampai karya akhir kamu setujui.
                     </p>
 
                     <div class="mt-8 max-w-2xl mx-auto">
@@ -42,62 +42,17 @@
                         @endif
                     </div>
                 </div>
-
-                <div class="mt-12 max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div class="bg-white/90 p-4 rounded-xl border border-stone-200/80 shadow-xs flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-emerald-100/80 text-emerald-700 flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-shield-halved text-base"></i>
-                        </div>
-                        <div>
-                            <h4 class="text-xs font-bold text-slate-dark font-heading">Escrow 2-Tahap</h4>
-                            <p class="text-[11px] text-slate-muted">DP 50% &amp; Pelunasan</p>
-                        </div>
-                    </div>
-
-                    <div class="bg-white/90 p-4 rounded-xl border border-stone-200/80 shadow-xs flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-amber-100/80 text-amber-700 flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-stamp text-base"></i>
-                        </div>
-                        <div>
-                            <h4 class="text-xs font-bold text-slate-dark font-heading">Watermark</h4>
-                            <p class="text-[11px] text-slate-muted">Draf aman dari pencurian</p>
-                        </div>
-                    </div>
-
-                    <div class="bg-white/90 p-4 rounded-xl border border-stone-200/80 shadow-xs flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-sky-100/80 text-sky-700 flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-list-check text-base"></i>
-                        </div>
-                        <div>
-                            <h4 class="text-xs font-bold text-slate-dark font-heading">4-Stage Tracker</h4>
-                            <p class="text-[11px] text-slate-muted">Sketsa s.d Hasil</p>
-                        </div>
-                    </div>
-
-                    <div class="bg-white/90 p-4 rounded-xl border border-stone-200/80 shadow-xs flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-indigo-100/80 text-indigo-700 flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-hand-holding-heart text-base"></i>
-                        </div>
-                        <div>
-                            <h4 class="text-xs font-bold text-slate-dark font-heading">Anti AI</h4>
-                            <p class="text-[11px] text-slate-muted">100% seniman manusia asli</p>
-                        </div>
-                    </div>
-                </div>
             </div>
         </section>
 
         <section id="cara-kerja" class="py-16 bg-white border-b border-stone-200/70" data-purpose="escrow-process-explanation">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="max-w-2xl mx-auto text-center mb-12">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pastel-100 text-amber-900 border border-pastel-300 text-xs font-bold font-heading">
-                        Sistem Escrow Terpercaya
-                    </span>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold font-heading text-slate-dark mt-3">
-                        Cara Kerja Komisi Transparan di Artsy <span class="text-amber-500">.ID</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold font-heading text-slate-dark">
+                        Cara Kerja Komisi di Artsy<span class="text-amber-500">.ID</span>
                     </h2>
                     <p class="text-slate-muted text-xs sm:text-sm mt-2 leading-relaxed">
-                        Perlindungan adil untuk Pembeli dan Seniman melalui 4 tahapan pengerjaan bertahap:
+                        Semua pesanan melewati 4 tahap yang jelas agar pembeli dan artist sama-sama aman.
                     </p>
                 </div>
 
@@ -107,14 +62,14 @@
                             <div class="w-10 h-10 rounded-xl bg-pastel-200 text-slate-dark font-black font-heading flex items-center justify-center text-sm mb-4">
                                 01
                             </div>
-                            <h3 class="text-sm font-bold text-slate-dark mb-2 font-heading">Request &amp; DP 50% di Escrow</h3>
+                            <h3 class="text-sm font-bold text-slate-dark mb-2 font-heading">Ajukan Pesanan &amp; Bayar DP</h3>
                             <p class="text-xs text-slate-muted leading-relaxed">
-                                Klien mengisi formulir request dan membayar invoice DP (50%) melalui Payment Gateway. Dana ditahan di dalam sistem sebelum artis mulai menggambar.
+                                Isi brief pesanan lalu bayar tagihan DP sesuai ketentuan paket lewat Midtrans. Dana ditahan di sistem sebelum artist mulai menggambar.
                             </p>
                         </div>
                         <div class="mt-4 pt-3 border-t border-stone-200 text-[11px] font-semibold text-emerald-700 flex items-center gap-1.5">
-                            <i class="fa-solid fa-lock text-xs"></i>
-                            Dana Tertahan di Rekening Bersama
+                            <i class="fa-solid fa-lock text-xs" aria-hidden="true"></i>
+                            Dana ditahan aman di Escrow
                         </div>
                     </div>
 
@@ -123,14 +78,14 @@
                             <div class="w-10 h-10 rounded-xl bg-pastel-200 text-slate-dark font-black font-heading flex items-center justify-center text-sm mb-4">
                                 02
                             </div>
-                            <h3 class="text-sm font-bold text-slate-dark mb-2 font-heading">Sketsa &amp; Line Art Ber-Watermark</h3>
+                            <h3 class="text-sm font-bold text-slate-dark mb-2 font-heading">Sketsa &amp; Pratinjau Watermark</h3>
                             <p class="text-xs text-slate-muted leading-relaxed">
-                                Artis mengunggah update berkas. Sistem secara otomatis menambahkan watermark pelindung. Klien dapat mereview draf tanpa risiko pembajakan.
+                                Artist mengunggah draf sketsa dan line art. Setiap pratinjau otomatis dipasangi watermark agar karya tidak bisa disalahgunakan.
                             </p>
                         </div>
                         <div class="mt-4 pt-3 border-t border-stone-200 text-[11px] font-semibold text-amber-700 flex items-center gap-1.5">
-                            <i class="fa-solid fa-stamp text-xs"></i>
-                            Otomatis Diberi Watermark Resmi
+                            <i class="fa-solid fa-stamp text-xs" aria-hidden="true"></i>
+                            Pratinjau ber-watermark otomatis
                         </div>
                     </div>
 
@@ -139,14 +94,14 @@
                             <div class="w-10 h-10 rounded-xl bg-pastel-200 text-slate-dark font-black font-heading flex items-center justify-center text-sm mb-4">
                                 03
                             </div>
-                            <h3 class="text-sm font-bold text-slate-dark mb-2 font-heading">Persetujuan Line Art</h3>
+                            <h3 class="text-sm font-bold text-slate-dark mb-2 font-heading">Revisi &amp; Tambahan Resmi</h3>
                             <p class="text-xs text-slate-muted leading-relaxed">
-                                Saat klien menyetujui tahap Line Art, pengerjaan lanjut ke pewarnaan sementara dana DP tetap aman di escrow. Jika ada permintaan tambahan, artist dapat menerbitkan dynamic invoice.
+                                Tinjau tiap tahap dan ajukan revisi sesuai kuota paket. Bila ada permintaan ekstra di tengah jalan, artist dapat mengirim tagihan tambahan resmi.
                             </p>
                         </div>
                         <div class="mt-4 pt-3 border-t border-stone-200 text-[11px] font-semibold text-sky-700 flex items-center gap-1.5">
-                            <i class="fa-solid fa-money-bill-transfer text-xs"></i>
-                            Tahap Lanjut Atau Penambahan Item
+                            <i class="fa-solid fa-money-bill-transfer text-xs" aria-hidden="true"></i>
+                            Revisi &amp; tagihan tambahan tercatat
                         </div>
                     </div>
 
@@ -155,14 +110,14 @@
                             <div class="w-10 h-10 rounded-xl bg-pastel-200 text-slate-dark font-black font-heading flex items-center justify-center text-sm mb-4">
                                 04
                             </div>
-                            <h3 class="text-sm font-bold text-slate-dark mb-2 font-heading">Pelunasan &amp; Unduh File Bersih</h3>
+                            <h3 class="text-sm font-bold text-slate-dark mb-2 font-heading">Pelunasan &amp; Unduh File Asli</h3>
                             <p class="text-xs text-slate-muted leading-relaxed">
-                                Artis menyelesaikan pewarnaan &amp; rendering. Setelah disetujui dan klien melunasi sisa tagihan, akses berkas tanpa watermark terbuka serta dana komisi penuh dicairkan ke artist.
+                                Setelah hasil rendering disetujui dan pelunasan selesai, file asli tanpa watermark langsung bisa diunduh dan dana penuh diteruskan ke artist.
                             </p>
                         </div>
                         <div class="mt-4 pt-3 border-t border-stone-200 text-[11px] font-semibold text-indigo-700 flex items-center gap-1.5">
-                            <i class="fa-solid fa-cloud-arrow-down text-xs"></i>
-                            Akses File Tanpa Watermark
+                            <i class="fa-solid fa-cloud-arrow-down text-xs" aria-hidden="true"></i>
+                            File bersih siap diunduh
                         </div>
                     </div>
                 </div>
@@ -175,7 +130,7 @@
                     <h2 class="text-xl sm:text-2xl font-extrabold font-heading text-slate-dark tracking-tight">
                         Eksplorasi Kategori Seni
                     </h2>
-                    <p class="text-xs text-slate-muted mt-1">Pilih kategori spesifik yang sesuai dengan kebutuhan anda</p>
+                    <p class="text-xs text-slate-muted mt-1">Pilih kategori spesifik yang sesuai dengan kebutuhan Anda</p>
                 </div>
                 <a href="{{ route('katalog') }}" class="text-xs font-bold text-slate-dark hover:text-amber-600 flex items-center gap-1.5 transition font-heading">
                     <span>Lihat Semua Layanan</span>
@@ -316,14 +271,11 @@
         <section id="keunggulan" class="py-16 bg-white border-t border-stone-200/80" data-purpose="platform-benefits">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="max-w-2xl mx-auto text-center mb-12">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-100 text-slate-dark border border-stone-300 text-xs font-bold font-heading">
-                        Kenapa Artsy ID?
-                    </span>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold font-heading text-slate-dark mt-3">
+                    <h2 class="text-2xl sm:text-3xl font-extrabold font-heading text-slate-dark">
                         Transaksi aman dan terpercaya
                     </h2>
                     <p class="text-slate-muted text-xs sm:text-sm mt-2 leading-relaxed">
-                        Platform Artsy ID menjembatani kedua pihak secara adil dan transparan.
+                        Perlindungan untuk pembeli dan artist selama proses komisi berlangsung.
                     </p>
                 </div>
 
@@ -331,7 +283,7 @@
                     <div class="bg-linear-to-br from-stone-50 to-white p-8 rounded-2xl border border-stone-200 shadow-xs flex flex-col justify-between">
                         <div>
                             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold font-heading mb-4">
-                                <i class="fa-solid fa-user-shield"></i>
+                                <i class="fa-solid fa-user-shield" aria-hidden="true"></i>
                                 Untuk Klien (Pembeli)
                             </div>
                             <h3 class="text-xl font-bold font-heading text-slate-dark mb-4">
@@ -340,34 +292,34 @@
                             <ul class="space-y-3.5 text-xs sm:text-sm text-slate-body">
                                 <li class="flex items-start gap-3">
                                     <div class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
-                                        <i class="fa-solid fa-check text-[11px]"></i>
+                                        <i class="fa-solid fa-check text-[11px]" aria-hidden="true"></i>
                                     </div>
-                                    <span><strong>Dana Terlindungi Escrow:</strong> DP 50% dan pelunasan aman tertampung di sistem sampai karya akhir selesai kamu setujui.</span>
+                                    <span>Pembayaran DP dan pelunasan ditahan aman di Escrow sampai karya akhir kamu setujui.</span>
                                 </li>
                                 <li class="flex items-start gap-3">
                                     <div class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
-                                        <i class="fa-solid fa-check text-[11px]"></i>
+                                        <i class="fa-solid fa-check text-[11px]" aria-hidden="true"></i>
                                     </div>
-                                    <span><strong>Progress Tracker Jelas:</strong> Pantau pengerjaan bertahap (Sketsa, Line Art, Coloring, Rendering) secara real-time.</span>
+                                    <span>Progres pengerjaan dapat dipantau bertahap dari Sketsa, Line Art, Coloring, hingga Rendering.</span>
                                 </li>
                                 <li class="flex items-start gap-3">
                                     <div class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
-                                        <i class="fa-solid fa-check text-[11px]"></i>
+                                        <i class="fa-solid fa-check text-[11px]" aria-hidden="true"></i>
                                     </div>
-                                    <span><strong>Anti Generative AI:</strong> Seluruh karya diverifikasi bertahap dari sketsa mentah buatan tangan manusia asli.</span>
+                                    <span>Seluruh karya adalah buatan tangan seniman asli yang terverifikasi lewat draf sketsa bertahap.</span>
                                 </li>
                                 <li class="flex items-start gap-3">
                                     <div class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
-                                        <i class="fa-solid fa-check text-[11px]"></i>
+                                        <i class="fa-solid fa-check text-[11px]" aria-hidden="true"></i>
                                     </div>
-                                    <span><strong>Sistem Laporan &amp; Rating:</strong> Komunitas aman dengan audit laporan yang ditangani langsung oleh Admin.</span>
+                                    <span>Tersedia ulasan pembeli dan pelaporan sengketa yang ditinjau langsung oleh Admin.</span>
                                 </li>
                             </ul>
                         </div>
                         <div class="mt-8 pt-4 border-t border-stone-200">
-                            <a href="{{ route('register') }}" class="inline-flex items-center gap-2 text-xs font-bold text-slate-dark hover:text-amber-700 font-heading">
-                                <span>Mulai Pesan Komisi Pertama</span>
-                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            <a href="{{ route('katalog') }}" class="inline-flex items-center gap-2 text-xs font-bold text-slate-dark hover:text-amber-700 font-heading">
+                                <span>Lihat Katalog Komisi</span>
+                                <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
                             </a>
                         </div>
                     </div>
@@ -375,7 +327,7 @@
                     <div class="bg-linear-to-br from-pastel-50 to-white p-8 rounded-2xl border border-pastel-200 shadow-xs flex flex-col justify-between">
                         <div>
                             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold font-heading mb-4">
-                                <i class="fa-solid fa-palette"></i>
+                                <i class="fa-solid fa-palette" aria-hidden="true"></i>
                                 Untuk Artist (Kreator)
                             </div>
                             <h3 class="text-xl font-bold font-heading text-slate-dark mb-4">
@@ -384,35 +336,49 @@
                             <ul class="space-y-3.5 text-xs sm:text-sm text-slate-body">
                                 <li class="flex items-start gap-3">
                                     <div class="w-5 h-5 rounded-full bg-amber-200 text-amber-800 flex items-center justify-center shrink-0 mt-0.5">
-                                        <i class="fa-solid fa-check text-[11px]"></i>
+                                        <i class="fa-solid fa-check text-[11px]" aria-hidden="true"></i>
                                     </div>
-                                    <span><strong>Pencairan Dana Penuh di Akhir:</strong> Seluruh dana komisi (DP, pelunasan, dan add-on) dicairkan penuh oleh admin ke rekeningmu setelah klien menyelesaikan pelunasan.</span>
+                                    <span>Dana komisi (DP, pelunasan, dan add-on) dicairkan penuh oleh admin setelah klien menyelesaikan pelunasan.</span>
                                 </li>
                                 <li class="flex items-start gap-3">
                                     <div class="w-5 h-5 rounded-full bg-amber-200 text-amber-800 flex items-center justify-center shrink-0 mt-0.5">
-                                        <i class="fa-solid fa-check text-[11px]"></i>
+                                        <i class="fa-solid fa-check text-[11px]" aria-hidden="true"></i>
                                     </div>
-                                    <span><strong>Proteksi Watermark Otomatis:</strong> Gambar draf otomatis dilindungi watermark sistem agar tidak bisa dicuri.</span>
+                                    <span>Setiap draf progres yang diunggah otomatis dipasangi watermark agar tidak bisa dicuri sebelum lunas.</span>
                                 </li>
                                 <li class="flex items-start gap-3">
                                     <div class="w-5 h-5 rounded-full bg-amber-200 text-amber-800 flex items-center justify-center shrink-0 mt-0.5">
-                                        <i class="fa-solid fa-check text-[11px]"></i>
+                                        <i class="fa-solid fa-check text-[11px]" aria-hidden="true"></i>
                                     </div>
-                                    <span><strong>Anti Scope Creep (Dynamic Invoice):</strong> Klien minta tambah elemen di tengah jalan? Terbitkan tagihan tambahan resmi dengan satu klik.</span>
+                                    <span>Jika klien meminta tambahan di tengah jalan, kamu bisa menerbitkan tagihan tambahan resmi dengan mudah.</span>
                                 </li>
                                 <li class="flex items-start gap-3">
                                     <div class="w-5 h-5 rounded-full bg-amber-200 text-amber-800 flex items-center justify-center shrink-0 mt-0.5">
-                                        <i class="fa-solid fa-check text-[11px]"></i>
+                                        <i class="fa-solid fa-check text-[11px]" aria-hidden="true"></i>
                                     </div>
-                                    <span><strong>Pencairan Langsung ke Bank Lokal:</strong> Payout dapat ditarik ke BCA, Mandiri, BRI, BNI atau E-Wallet.</span>
+                                    <span>Dana hasil komisi dapat dicairkan langsung ke rekening bank lokal maupun e-wallet.</span>
                                 </li>
                             </ul>
                         </div>
                         <div class="mt-8 pt-4 border-t border-pastel-200">
-                            <a href="{{ route('register') }}" class="inline-flex items-center gap-2 text-xs font-bold text-slate-dark hover:text-amber-700 font-heading">
-                                <span>Daftar Menjadi Kreator Artsy ID</span>
-                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                            </a>
+                            @auth
+                                @if (auth()->user()->role === 'user')
+                                    <a href="{{ route('register.artist') }}" class="inline-flex items-center gap-2 text-xs font-bold text-slate-dark hover:text-amber-700 font-heading">
+                                        <span>Daftar Jadi Artist</span>
+                                        <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
+                                    </a>
+                                @else
+                                    <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 text-xs font-bold text-slate-dark hover:text-amber-700 font-heading">
+                                        <span>Buka Dashboard</span>
+                                        <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
+                                    </a>
+                                @endif
+                            @else
+                                <a href="{{ route('register') }}" class="inline-flex items-center gap-2 text-xs font-bold text-slate-dark hover:text-amber-700 font-heading">
+                                    <span>Daftar Jadi Artist</span>
+                                    <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
+                                </a>
+                            @endauth
                         </div>
                     </div>
                 </div>
@@ -421,27 +387,24 @@
 
         <section id="faq" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16" data-purpose="faq-section">
             <div class="text-center mb-10">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pastel-100 text-amber-900 border border-pastel-300 text-xs font-bold font-heading">
-                    Pertanyaan Umum
-                </span>
-                <h2 class="text-2xl sm:text-3xl font-extrabold font-heading text-slate-dark mt-3 tracking-tight">
+                <h2 class="text-2xl sm:text-3xl font-extrabold font-heading text-slate-dark tracking-tight">
                     Hal yang Sering Ditanyakan
                 </h2>
                 <p class="text-slate-muted text-xs sm:text-sm mt-2 max-w-xl mx-auto leading-relaxed">
-                    Jawaban seputar sistem pembayaran bertahap (Escrow), linimasa progres ber-watermark, dan perlindungan hak cipta di Artsy ID.
+                    Jawaban seputar pembayaran bertahap, pratinjau ber-watermark, dan perlindungan karya di Artsy ID.
                 </p>
             </div>
 
             <div class="space-y-4">
                 <details class="group bg-white rounded-2xl border border-stone-200/90 shadow-xs hover:border-pastel-400 transition-all duration-200 overflow-hidden" open>
                     <summary class="flex items-center justify-between gap-4 p-5 sm:p-6 cursor-pointer list-none [&::-webkit-details-marker]:hidden font-heading font-bold text-slate-dark text-sm sm:text-base focus:outline-none">
-                        <span>Bagaimana cara kerja sistem pembayaran Escrow Midtrans di Artsy ID?</span>
+                        <span>Bagaimana cara kerja pembayaran Escrow di Artsy ID?</span>
                         <div class="w-8 h-8 rounded-full bg-stone-100 group-open:bg-pastel-200 text-slate-600 group-open:text-slate-dark flex items-center justify-center shrink-0 transition-transform duration-200 group-open:rotate-180">
-                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                            <i class="fa-solid fa-chevron-down text-xs" aria-hidden="true"></i>
                         </div>
                     </summary>
                     <div class="px-5 sm:px-6 pb-5 sm:pb-6 pt-2 text-xs sm:text-sm text-slate-muted leading-relaxed font-sans border-t border-stone-100">
-                        Sistem pembayaran Artsy ID terbagi menjadi 2 tahap melalui Payment Gateway. Saat artist menyetujui pesanan Anda, sistem menerbitkan invoice DP (50%). Dana tersebut ditampung secara aman di sistem bersama dan <strong>tidak langsung dikirim ke artist</strong>. Invoice pelunasan (sisa 50%) baru diterbitkan setelah seluruh pengerjaan selesai dan Anda menyetujui hasil rendering akhir.
+                        Pembayaran di Artsy ID dibagi menjadi dua tahap melalui Midtrans. Saat artist menerima pesananmu, sistem menerbitkan tagihan DP sesuai persentase paket. Dana ditampung aman di rekening Escrow dan <strong>tidak langsung diteruskan ke artist</strong>. Tagihan pelunasan baru terbit setelah kamu menyetujui hasil rendering akhir.
                     </div>
                 </details>
 
@@ -449,11 +412,11 @@
                     <summary class="flex items-center justify-between gap-4 p-5 sm:p-6 cursor-pointer list-none [&::-webkit-details-marker]:hidden font-heading font-bold text-slate-dark text-sm sm:text-base focus:outline-none">
                         <span>Kapan artist menerima pencairan dana komisi?</span>
                         <div class="w-8 h-8 rounded-full bg-stone-100 group-open:bg-pastel-200 text-slate-600 group-open:text-slate-dark flex items-center justify-center shrink-0 transition-transform duration-200 group-open:rotate-180">
-                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                            <i class="fa-solid fa-chevron-down text-xs" aria-hidden="true"></i>
                         </div>
                     </summary>
                     <div class="px-5 sm:px-6 pb-5 sm:pb-6 pt-2 text-xs sm:text-sm text-slate-muted leading-relaxed font-sans border-t border-stone-100">
-                        Seluruh dana komisi (DP 50%, pelunasan 50%, serta dynamic add-on yang disetujui) ditahan aman di rekening escrow selama proses pengerjaan dan dicairkan secara <strong>penuh 1 kali di akhir</strong> oleh Admin ke rekening bank artist setelah karya akhir disetujui dan klien menyelesaikan pelunasan.
+                        Seluruh dana komisi (DP, pelunasan, maupun tambahan add-on yang disetujui) ditahan di Escrow selama pengerjaan dan dicairkan <strong>penuh satu kali di akhir</strong> oleh Admin ke rekening bank artist setelah karya selesai dan dilunasi.
                     </div>
                 </details>
 
@@ -461,11 +424,11 @@
                     <summary class="flex items-center justify-between gap-4 p-5 sm:p-6 cursor-pointer list-none [&::-webkit-details-marker]:hidden font-heading font-bold text-slate-dark text-sm sm:text-base focus:outline-none">
                         <span>Bagaimana sistem melindungi karya dari pencurian selama proses pengerjaan?</span>
                         <div class="w-8 h-8 rounded-full bg-stone-100 group-open:bg-pastel-200 text-slate-600 group-open:text-slate-dark flex items-center justify-center shrink-0 transition-transform duration-200 group-open:rotate-180">
-                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                            <i class="fa-solid fa-chevron-down text-xs" aria-hidden="true"></i>
                         </div>
                     </summary>
                     <div class="px-5 sm:px-6 pb-5 sm:pb-6 pt-2 text-xs sm:text-sm text-slate-muted leading-relaxed font-sans border-t border-stone-100">
-                        Setiap kali artist mengunggah gambar draf (Sketsa, Line Art, Coloring, dan Rendering), sistem Artsy ID secara otomatis menambahkan watermark diagonal <em>"ARTSY ID - PREVIEW ONLY"</em> melalui proses background queue. Klien hanya dapat melihat gambar pratinjau ber-watermark tersebut. Berkas file asli tanpa watermark hanya dapat diunduh setelah status pembayaran lunas terverifikasi.
+                        Setiap draf yang diunggah artist (Sketsa, Line Art, Coloring, dan Rendering) otomatis dipasangi watermark diagonal <em>"ARTSY ID - PREVIEW ONLY"</em> oleh sistem. Klien hanya bisa melihat pratinjau ber-watermark tersebut, sementara berkas asli tanpa watermark baru terbuka setelah pelunasan terverifikasi.
                     </div>
                 </details>
 
@@ -473,11 +436,11 @@
                     <summary class="flex items-center justify-between gap-4 p-5 sm:p-6 cursor-pointer list-none [&::-webkit-details-marker]:hidden font-heading font-bold text-slate-dark text-sm sm:text-base focus:outline-none">
                         <span>Bagaimana jika klien meminta tambahan di tengah jalan?</span>
                         <div class="w-8 h-8 rounded-full bg-stone-100 group-open:bg-pastel-200 text-slate-600 group-open:text-slate-dark flex items-center justify-center shrink-0 transition-transform duration-200 group-open:rotate-180">
-                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                            <i class="fa-solid fa-chevron-down text-xs" aria-hidden="true"></i>
                         </div>
                     </summary>
                     <div class="px-5 sm:px-6 pb-5 sm:pb-6 pt-2 text-xs sm:text-sm text-slate-muted leading-relaxed font-sans border-t border-stone-100">
-                        Artsy ID memiliki fitur <strong>Dynamic Invoice</strong>. Jika di ruang chat klien meminta elemen tambahan (misal: aksesoris rumit, karakter tambahan, atau variasi warna ekstra), artist dapat menerbitkan tagihan dinamis baru. Setelah klien mengonfirmasi rincian biaya tersebut, nominalnya akan otomatis ditambahkan ke total invoice pelunasan akhir.
+                        Artist dapat membuat tagihan tambahan resmi (<em>Dynamic Invoice</em>) jika klien meminta elemen ekstra seperti aksesori rumit atau karakter tambahan. Setelah klien menyetujui rinciannya, nominal tersebut otomatis digabung ke tagihan pelunasan akhir.
                     </div>
                 </details>
 
@@ -485,11 +448,11 @@
                     <summary class="flex items-center justify-between gap-4 p-5 sm:p-6 cursor-pointer list-none [&::-webkit-details-marker]:hidden font-heading font-bold text-slate-dark text-sm sm:text-base focus:outline-none">
                         <span>Apakah Artsy ID mengizinkan karya yang dibuat dengan Generative AI?</span>
                         <div class="w-8 h-8 rounded-full bg-stone-100 group-open:bg-pastel-200 text-slate-600 group-open:text-slate-dark flex items-center justify-center shrink-0 transition-transform duration-200 group-open:rotate-180">
-                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                            <i class="fa-solid fa-chevron-down text-xs" aria-hidden="true"></i>
                         </div>
                     </summary>
                     <div class="px-5 sm:px-6 pb-5 sm:pb-6 pt-2 text-xs sm:text-sm text-slate-muted leading-relaxed font-sans border-t border-stone-100">
-                        <strong>Sama sekali tidak.</strong> Artsy ID mewajibkan seluruh karya seni adalah 100% orisinal buatan tangan seniman manusia. Hal ini diverifikasi secara sistematis melalui kewajiban pengunggahan tahapan linimasa dari sketsa mentah hingga rendering akhir. Akun yang terbukti menggunakan Generative AI akan langsung diblokir secara permanen oleh Admin.
+                        <strong>Tidak.</strong> Seluruh karya di Artsy ID wajib 100% buatan tangan seniman manusia, diverifikasi melalui kewajiban unggah progres dari sketsa mentah hingga rendering akhir. Akun yang terbukti memakai Generative AI akan diblokir permanen oleh Admin.
                     </div>
                 </details>
 
@@ -497,11 +460,11 @@
                     <summary class="flex items-center justify-between gap-4 p-5 sm:p-6 cursor-pointer list-none [&::-webkit-details-marker]:hidden font-heading font-bold text-slate-dark text-sm sm:text-base focus:outline-none">
                         <span>Bagaimana jika terjadi sengketa atau pesanan bermasalah?</span>
                         <div class="w-8 h-8 rounded-full bg-stone-100 group-open:bg-pastel-200 text-slate-600 group-open:text-slate-dark flex items-center justify-center shrink-0 transition-transform duration-200 group-open:rotate-180">
-                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                            <i class="fa-solid fa-chevron-down text-xs" aria-hidden="true"></i>
                         </div>
                     </summary>
                     <div class="px-5 sm:px-6 pb-5 sm:pb-6 pt-2 text-xs sm:text-sm text-slate-muted leading-relaxed font-sans border-t border-stone-100">
-                        Klien dapat menggunakan fitur pelaporan resmi (<em>Artist Report</em>) dengan menyertakan bukti kendala atau pelanggaran. Karena dana ditahan di rekening penampung escrow sistem, Admin platform dapat mengaudit catatan chat dan linimasa pesanan, serta berwenang mengembalikan dana (refund) kepada klien jika artist terbukti melanggar kesepakatan.
+                        Klien dapat melaporkan kendala disertai bukti melalui halaman Laporan Saya. Karena dana masih tertahan di Escrow, Admin dapat memeriksa riwayat chat serta progres pengerjaan dan memproses pengembalian dana (refund) apabila artist terbukti melanggar kesepakatan.
                     </div>
                 </details>
             </div>

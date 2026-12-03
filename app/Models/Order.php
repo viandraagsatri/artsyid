@@ -24,6 +24,18 @@ class Order extends Model
         'request_type',
         'status',
         'rejection_reason',
+        'admin_cancel_reason',
+        'cancelled_by_admin_id',
+        'cancelled_at',
+        'refund_amount',
+        'refund_bank_name',
+        'refund_account_number',
+        'refund_account_holder',
+        'refund_account_submitted_at',
+        'refund_proof_url',
+        'refund_notes',
+        'refunded_by_admin_id',
+        'refunded_at',
         'base_amount',
         'addons_amount',
         'total_amount',
@@ -41,7 +53,11 @@ class Order extends Model
             'total_amount' => 'decimal:2',
             'dp_amount' => 'decimal:2',
             'final_amount' => 'decimal:2',
+            'refund_amount' => 'decimal:2',
             'deadline_at' => 'datetime',
+            'cancelled_at' => 'datetime',
+            'refund_account_submitted_at' => 'datetime',
+            'refunded_at' => 'datetime',
         ];
     }
 
@@ -103,5 +119,15 @@ class Order extends Model
     public function reports(): HasMany
     {
         return $this->hasMany(ArtistReport::class);
+    }
+
+    public function cancelledByAdmin(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'cancelled_by_admin_id');
+    }
+
+    public function refundedByAdmin(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'refunded_by_admin_id');
     }
 }

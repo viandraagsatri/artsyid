@@ -63,42 +63,15 @@
                 </div>
 
                 <!-- Ringkasan KPI -->
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200/90 shadow-2xs flex items-center justify-between gap-3">
-                        <div class="min-w-0">
-                            <span class="text-[11px] sm:text-xs text-slate-muted font-medium block">Total Paket</span>
-                            <span class="text-xl sm:text-2xl font-black font-heading text-slate-dark mt-1 block tabular-nums">
-                                {{ $stats['total_menus'] }}
-                            </span>
-                            <span class="text-[11px] text-slate-muted block mt-0.5 tabular-nums">
-                                {{ $stats['total_addons'] }} add-on tersedia
-                            </span>
-                        </div>
-                        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-stone-100 text-slate-dark flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-layer-group text-sm sm:text-base" aria-hidden="true"></i>
-                        </div>
-                    </div>
-
-                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200/90 shadow-2xs flex items-center justify-between gap-3">
-                        <div class="min-w-0">
-                            <span class="text-[11px] sm:text-xs text-slate-muted font-medium block">Paket Aktif</span>
-                            <span class="text-xl sm:text-2xl font-black font-heading text-status-success-text mt-1 block tabular-nums">
-                                {{ $stats['active_menus'] }}
-                            </span>
-                            <span class="text-[11px] text-slate-muted block mt-0.5 tabular-nums">
-                                {{ $stats['inactive_menus'] }} paket ditutup
-                            </span>
-                        </div>
-                        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-status-success-bg border border-status-success-border text-status-success-text flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-store text-sm sm:text-base" aria-hidden="true"></i>
-                        </div>
-                    </div>
-
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                     <div class="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200/90 shadow-2xs flex items-center justify-between gap-3">
                         <div class="min-w-0">
                             <span class="text-[11px] sm:text-xs text-slate-muted font-medium block">Total Slot Terbuka</span>
                             <span class="text-xl sm:text-2xl font-black font-heading text-slate-dark mt-1 block tabular-nums">
                                 {{ $stats['open_slots_total'] }}
+                            </span>
+                            <span class="text-[11px] text-slate-muted block mt-0.5 tabular-nums">
+                                {{ $stats['total_addons'] }} add-on tersedia
                             </span>
                         </div>
                         <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-pastel-100 border border-pastel-300 text-amber-900 flex items-center justify-center shrink-0">
@@ -113,7 +86,7 @@
                                 {{ $stats['active_orders_total'] }}
                             </span>
                             <span class="text-[11px] text-slate-muted block mt-0.5">
-                                Antrean &amp; progres WIP
+                                Antrean &amp; pengerjaan aktif
                             </span>
                         </div>
                         <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-status-info-bg border border-status-info-border text-status-info-text flex items-center justify-center shrink-0">
@@ -245,7 +218,6 @@
                         @foreach ($menuCards as $card)
                             <article class="bg-white rounded-2xl border border-stone-200/90 shadow-2xs p-4 sm:p-6 transition hover:shadow-md">
                                 <div class="flex flex-col lg:flex-row gap-5">
-                                    <!-- Kolom Sampel Gambar -->
                                     <div class="w-full lg:w-64 shrink-0 space-y-2">
                                         <div class="aspect-4/3 w-full rounded-xl overflow-hidden bg-stone-100 border border-stone-200 flex items-center justify-center">
                                             @if ($card['primary_sample_url'])
@@ -280,7 +252,6 @@
                                         @endif
                                     </div>
 
-                                    <!-- Kolom Informasi & Kontrol -->
                                     <div class="flex-1 min-w-0 flex flex-col justify-between gap-4">
                                         <div class="space-y-3.5">
                                             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
@@ -314,12 +285,10 @@
                                                 </div>
                                             </div>
 
-                                            <!-- Deskripsi -->
                                             <p class="text-xs sm:text-sm text-slate-body line-clamp-2">
                                                 {{ $card['model']->description }}
                                             </p>
 
-                                            <!-- Spesifikasi Paket -->
                                             <div class="flex flex-wrap items-center gap-2">
                                                 <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-100 text-xs font-semibold text-slate-dark">
                                                     <i class="fa-regular fa-clock text-slate-muted" aria-hidden="true"></i>
@@ -339,7 +308,6 @@
                                                 </span>
                                             </div>
 
-                                            <!-- Daftar Add-ons Ringkas -->
                                             <div class="pt-1 flex flex-wrap items-center gap-2">
                                                 <span class="text-xs font-bold font-heading text-slate-dark">
                                                     Add-ons ({{ $card['model']->addons_count }}):
@@ -363,7 +331,6 @@
                                             </div>
                                         </div>
 
-                                        <!-- Footer Aksi -->
                                         <div class="pt-3.5 border-t border-stone-100">
                                             <div class="flex flex-wrap items-center gap-2">
                                                 <button type="button"
@@ -461,7 +428,6 @@
                     </div>
                 @endif
 
-                <!-- Daftar Add-ons Saat Ini -->
                 <div class="space-y-2.5">
                     <h3 class="text-xs font-bold font-heading uppercase tracking-wider text-slate-muted">
                         Daftar Add-ons Tersedia
@@ -469,7 +435,6 @@
                     <div id="addons-list-container" class="space-y-2.5"></div>
                 </div>
 
-                <!-- Form Tambah / Edit Add-on -->
                 <form id="addon-form" action="" method="POST" class="rounded-2xl border border-stone-200 bg-bg-light p-4 space-y-4">
                     @csrf
                     <input type="hidden" id="addon-method-field" name="_method" value="PUT" disabled>

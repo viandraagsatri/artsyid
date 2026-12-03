@@ -7,7 +7,9 @@ use App\Http\Controllers\DaftarArtist;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Katalog;
+use App\Http\Controllers\MidtransWebhookController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\OrderProgressController;
 use App\Http\Controllers\ProfileController;
 
 use App\Http\Controllers\Admin\ApplicationController as AdminApplicationController;
@@ -26,6 +28,7 @@ use App\Http\Controllers\Artist\TrackerController as ArtistTrackerController;
 use App\Http\Controllers\User\CompletedArtworkController as UserCompletedArtworkController;
 use App\Http\Controllers\User\InvoiceController as UserInvoiceController;
 use App\Http\Controllers\User\OrderController as UserOrderController;
+use App\Http\Controllers\User\ReportController as UserReportController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -53,17 +56,29 @@ Route::group(['middleware' => ['auth', 'not_blocked']], function () {
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.readAll');
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
     Route::post('/notifications/{notification}/open', [NotificationController::class, 'open'])->name('notifications.open');
+    Route::get('/orders/{order}/references/{reference}', [UserOrderController::class, 'showReference'])->whereNumber(['order', 'reference'])->name('orders.references.show');
+    Route::get('/orders/{order}/tracks/{track}/preview', [OrderProgressController::class, 'showTrackPreview'])->whereNumber(['order', 'track'])->name('orders.tracks.preview');
+    Route::post('/orders/{order}/chats', [OrderProgressController::class, 'storeChat'])->whereNumber('order')->name('orders.chats.store');
+    Route::get('/orders/{order}/chats/{chat}/attachment', [OrderProgressController::class, 'showChatAttachment'])->whereNumber(['order', 'chat'])->name('orders.chats.attachment');
+    Route::get('/orders/{order}/refund-proof', [AdminOrderController::class, 'showRefundProof'])->whereNumber('order')->name('orders.refundProof');
+    Route::get('/payouts/{payout}/proof', [AdminPayoutController::class, 'showProof'])->whereNumber('payout')->name('payouts.proof');
+    Route::get('/reports/{report}/evidence', [AdminReportController::class, 'showEvidence'])->whereNumber('report')->name('reports.evidence');
 
     Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => 'admin'], function () {
         Route::get('/payouts', [AdminPayoutController::class, 'index'])->name('payouts.index');
+        Route::post('/payouts/{payout}/process', [AdminPayoutController::class, 'process'])->whereNumber('payout')->name('payouts.process');
         Route::get('/payments', [AdminPaymentController::class, 'index'])->name('payments.index');
         Route::get('/payments/export', [AdminPaymentController::class, 'export'])->name('payments.export');
         Route::post('/payments/{payment}/approve', [AdminPaymentController::class, 'approve'])->name('payments.approve');
         Route::post('/payments/{payment}/reject', [AdminPaymentController::class, 'reject'])->name('payments.reject');
         Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
+        Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->whereNumber('order')->name('orders.show');
+        Route::post('/orders/{order}/cancel', [AdminOrderController::class, 'cancel'])->whereNumber('order')->name('orders.cancel');
+        Route::post('/orders/{order}/refund', [AdminOrderController::class, 'refund'])->whereNumber('order')->name('orders.refund');
         Route::get('/applications', [AdminApplicationController::class, 'index'])->name('applications.index');
         Route::post('/applications/{user}/verify', [AdminApplicationController::class, 'verify'])->name('applications.verify');
         Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
+        Route::post('/reports/{report}/handle', [AdminReportController::class, 'handle'])->whereNumber('report')->name('reports.handle');
         Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
         Route::put('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
         Route::post('/users/{user}/block', [AdminUserController::class, 'block'])->name('users.block');
@@ -72,7 +87,13 @@ Route::group(['middleware' => ['auth', 'not_blocked']], function () {
 
     Route::group(['prefix' => 'artist', 'as' => 'artist.', 'middleware' => 'artist'], function () {
         Route::get('/orders', [ArtistOrderController::class, 'index'])->name('orders.index');
+        Route::get('/orders/{order}', [ArtistOrderController::class, 'show'])->whereNumber('order')->name('orders.show');
+        Route::post('/orders/{order}/accept', [ArtistOrderController::class, 'accept'])->whereNumber('order')->name('orders.accept');
+        Route::post('/orders/{order}/reject', [ArtistOrderController::class, 'reject'])->whereNumber('order')->name('orders.reject');
         Route::get('/tracker', [ArtistTrackerController::class, 'index'])->name('tracker.index');
+        Route::post('/tracker/{order}/tracks/{track}/upload', [ArtistTrackerController::class, 'uploadDraft'])->whereNumber(['order', 'track'])->name('tracker.upload');
+        Route::post('/tracker/{order}/dynamic-invoices', [ArtistTrackerController::class, 'storeDynamicInvoice'])->whereNumber('order')->name('tracker.dynamicInvoices.store');
+        Route::post('/tracker/{order}/dynamic-invoices/{invoice}/cancel', [ArtistTrackerController::class, 'cancelDynamicInvoice'])->whereNumber(['order', 'invoice'])->name('tracker.dynamicInvoices.cancel');
         Route::get('/payouts', [ArtistPayoutController::class, 'index'])->name('payouts.index');
         Route::get('/menus', [ArtistCommissionMenuController::class, 'index'])->name('menus.index');
         Route::get('/menus/form_create_menu', [ArtistCommissionMenuController::class, 'create_menu'])->name('menus.form_create_menu');
@@ -91,15 +112,32 @@ Route::group(['middleware' => ['auth', 'not_blocked']], function () {
 
     Route::group(['prefix' => 'user', 'as' => 'user.', 'middleware' => 'user'], function () {
         Route::get('/orders', [UserOrderController::class, 'index'])->name('orders.index');
+        Route::get('/orders/create/{menu}', [UserOrderController::class, 'create'])->whereNumber('menu')->name('orders.create');
+        Route::post('/orders', [UserOrderController::class, 'store'])->name('orders.store');
+        Route::get('/orders/{order}', [UserOrderController::class, 'show'])->whereNumber('order')->name('orders.show');
+        Route::post('/orders/{order}/cancel', [UserOrderController::class, 'cancel'])->whereNumber('order')->name('orders.cancel');
+        Route::post('/orders/{order}/refund-account', [UserOrderController::class, 'storeRefundAccount'])->whereNumber('order')->name('orders.refundAccount.store');
+        Route::post('/orders/{order}/tracks/{track}/approve', [UserOrderController::class, 'approveTrack'])->whereNumber(['order', 'track'])->name('orders.tracks.approve');
+        Route::post('/orders/{order}/tracks/{track}/revision', [UserOrderController::class, 'requestRevision'])->whereNumber(['order', 'track'])->name('orders.tracks.revision');
+        Route::post('/orders/{order}/dynamic-invoices/{invoice}/approve', [UserOrderController::class, 'approveDynamicInvoice'])->whereNumber(['order', 'invoice'])->name('orders.dynamicInvoices.approve');
+        Route::post('/orders/{order}/dynamic-invoices/{invoice}/reject', [UserOrderController::class, 'rejectDynamicInvoice'])->whereNumber(['order', 'invoice'])->name('orders.dynamicInvoices.reject');
         Route::get('/invoices', [UserInvoiceController::class, 'index'])->name('invoices.index');
+        Route::post('/invoices/{invoice}/pay', [UserInvoiceController::class, 'pay'])->whereNumber('invoice')->name('invoices.pay');
+        Route::post('/invoices/{invoice}/sync-status', [UserInvoiceController::class, 'syncStatus'])->whereNumber('invoice')->name('invoices.sync');
+        Route::get('/invoices/{invoice}/receipt', [UserInvoiceController::class, 'receipt'])->whereNumber('invoice')->name('invoices.receipt');
+        Route::post('/invoices/{invoice}/reissue', [UserInvoiceController::class, 'reissueFinal'])->whereNumber('invoice')->name('invoices.reissue');
         Route::get('/completed', [UserCompletedArtworkController::class, 'index'])->name('completed.index');
+        Route::get('/completed/{order}/preview', [UserCompletedArtworkController::class, 'previewFinal'])->whereNumber('order')->name('completed.preview');
+        Route::get('/completed/{order}/download', [UserCompletedArtworkController::class, 'downloadFinal'])->whereNumber('order')->name('completed.download');
+        Route::post('/completed/{order}/review', [UserCompletedArtworkController::class, 'storeReview'])->whereNumber('order')->name('completed.review');
+        Route::get('/reports', [UserReportController::class, 'index'])->name('reports.index');
+        Route::post('/reports', [UserReportController::class, 'store'])->name('reports.store');
     });
 });
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/katalog', [Katalog::class, 'index'])->name('katalog');
 Route::get('/katalog/{id}', [Katalog::class, 'detail'])->whereNumber('id')->name('katalog.detail');
-Route::get('/storage/commission-samples/{artistId}/{filename}', [ArtistCommissionMenuController::class, 'showSample'])
-    ->whereNumber('artistId')
-    ->where('filename', '[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp|JPG|JPEG|PNG|WEBP)')
-    ->name('commission-samples.show');
+Route::get('/storage/commission-samples/{artistId}/{filename}', [ArtistCommissionMenuController::class, 'showSample'])->whereNumber('artistId')->where('filename', '[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp|JPG|JPEG|PNG|WEBP)')->name('commission-samples.show');
+
+Route::post('/webhooks/midtrans', [MidtransWebhookController::class, 'handle'])->name('webhooks.midtrans');

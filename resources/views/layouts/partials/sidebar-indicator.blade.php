@@ -10,7 +10,5 @@
     title="{{ $label }}"
     aria-label="{{ $label }}">
     <span aria-hidden="true"
-        class="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full {{ $pingClass }} opacity-75"></span>
-    <span aria-hidden="true"
         class="relative inline-flex rounded-full h-2.5 w-2.5 {{ $dotClass }}"></span>
 </span>

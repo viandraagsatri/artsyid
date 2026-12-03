@@ -7,12 +7,15 @@ use App\Models\CommissionMenu;
 use App\Models\Order;
 use App\Models\Review;
 use App\Models\User;
+use App\Services\Concerns\InteractsWithCatalogData;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Schema;
 
 class PublicCatalogService
 {
+    use InteractsWithCatalogData;
+
     private const AVG_RATING_SUBQUERY = '(SELECT AVG(r.rating) FROM reviews r INNER JOIN orders o ON o.id = r.order_id WHERE o.commission_menu_id = commission_menus.id)';
 
     public function getLandingPageData(array $rawFilters = []): array
@@ -367,7 +370,7 @@ class PublicCatalogService
 
         $samples = $menu->samples
             ->map(function ($sample) {
-                $safeUrl = ArtistCommissionMenuService::resolveSafeImageUrl($sample->image_url);
+                $safeUrl = self::resolveSafeImageUrl($sample->image_url);
 
                 return $safeUrl ? [
                     'id' => $sample->id,
@@ -407,7 +410,7 @@ class PublicCatalogService
                 return [
                     'client_name' => $clientName,
                     'client_initial' => mb_strtoupper(mb_substr($clientName, 0, 1, 'UTF-8'), 'UTF-8'),
-                    'client_avatar_url' => ArtistCommissionMenuService::resolveSafeImageUrl($review->client?->avatar_url),
+                    'client_avatar_url' => self::resolveSafeImageUrl($review->client?->avatar_url),
                     'rating' => max(1, min(5, (int) $review->rating)),
                     'comment' => $review->comment ?? '',
                     'tip_amount' => (int) round((float) ($review->tip_amount ?? 0)),
@@ -454,11 +457,17 @@ class PublicCatalogService
                 : null,
             'avg_rating_stars' => $this->buildRatingStars($avgRatingFloat),
             'completed_orders_count' => (int) $menu->completed_orders_count,
+            'artist_id' => (int) $menu->artist_id,
             'artist_name' => $artistName,
             'artist_initial' => mb_strtoupper(mb_substr($artistName, 0, 1, 'UTF-8'), 'UTF-8'),
-            'artist_avatar_url' => ArtistCommissionMenuService::resolveSafeImageUrl($menu->artist?->avatar_url),
+            'artist_avatar_url' => self::resolveSafeImageUrl($menu->artist?->avatar_url),
             'artist_bio' => $menu->artist?->bio ?? 'Kreator seni digital terverifikasi di platform Artsy ID.',
             'artist_completed_orders' => $artistCompletedOrders,
+            'can_report_artist' => $viewer !== null
+                && $viewer->role === 'user'
+                && ! $viewer->is_blocked
+                && (int) $viewer->id !== (int) $menu->artist_id,
+            'report_artist_url' => route('user.reports.index', ['artist_id' => $menu->artist_id]) . '#form-laporan',
         ];
 
         $cta = $this->resolveDetailCta($menu, $viewer);
@@ -491,11 +500,15 @@ class PublicCatalogService
         }
 
         if ($viewer->role === 'user') {
+            $hint = $menu->request_type === 'instant'
+                ? 'Pesanan Instant langsung menerbitkan invoice DP ' . (int) round((float) $menu->dp_percentage) . '% tanpa menunggu review.'
+                : 'Bebas pembatalan sebelum pembayaran DP atau draf dikerjakan.';
+
             return [
                 'mode' => 'link',
                 'label' => 'Lanjut Memesan',
-                'hint' => 'Bebas pembatalan sebelum draf sketsa pertama dikerjakan.',
-                'url' => route('user.orders.index'),
+                'hint' => $hint,
+                'url' => route('user.orders.create', ['menu' => $menu->id]),
             ];
         }
 
@@ -569,7 +582,7 @@ class PublicCatalogService
         $dpPercentage = (int) round((float) $menu->dp_percentage);
         $dpAmount = (int) round(($basePrice * $dpPercentage) / 100);
         $thumbnailUrl = $menu->samples
-            ->map(fn ($sample) => ArtistCommissionMenuService::resolveSafeImageUrl($sample->image_url))
+            ->map(fn ($sample) => self::resolveSafeImageUrl($sample->image_url))
             ->filter()
             ->first();
         $artistName = $menu->artist?->name ?? 'Artist Artsy';
@@ -590,7 +603,7 @@ class PublicCatalogService
             'thumbnail_url' => $thumbnailUrl,
             'artist_name' => $artistName,
             'artist_initial' => mb_strtoupper(mb_substr($artistName, 0, 1, 'UTF-8'), 'UTF-8'),
-            'artist_avatar_url' => ArtistCommissionMenuService::resolveSafeImageUrl($menu->artist?->avatar_url),
+            'artist_avatar_url' => self::resolveSafeImageUrl($menu->artist?->avatar_url),
             'reviews_count' => $reviewsCount,
             'avg_rating_formatted' => ($reviewsCount > 0 && $menu->reviews_avg_rating !== null)
                 ? number_format((float) $menu->reviews_avg_rating, 1)
@@ -606,73 +619,6 @@ class PublicCatalogService
         }
 
         return 'Rp ' . number_format($amount, 0, ',', '.');
-    }
-
-    private function normalizeTosList(mixed $items): array
-    {
-        if (! is_array($items)) {
-            return [];
-        }
-
-        return array_values(array_filter(
-            array_map(fn ($item) => is_scalar($item) ? trim((string) $item) : '', $items),
-            fn (string $text) => $text !== ''
-        ));
-    }
-
-    private function scalarParam(array $params, string $key, string $default = ''): string
-    {
-        if (! array_key_exists($key, $params) || ! is_scalar($params[$key])) {
-            return $default;
-        }
-
-        return trim((string) $params[$key]);
-    }
-
-    private function buildPaginationItems(LengthAwarePaginator $menus): array
-    {
-        $lastPage = max(1, $menus->lastPage());
-        $currentPage = $menus->currentPage();
-
-        $numbers = [1, $lastPage];
-        for ($page = max(1, $currentPage - 2); $page <= min($lastPage, $currentPage + 2); $page++) {
-            $numbers[] = $page;
-        }
-        $numbers = array_values(array_unique($numbers));
-        sort($numbers);
-
-        $pages = [];
-        $previous = null;
-
-        foreach ($numbers as $page) {
-            if ($previous !== null && $page - $previous === 2) {
-                $gapPage = $previous + 1;
-                $pages[] = [
-                    'type' => 'page',
-                    'number' => $gapPage,
-                    'url' => $menus->url($gapPage),
-                    'active' => $gapPage === $currentPage,
-                ];
-            } elseif ($previous !== null && $page - $previous > 2) {
-                $pages[] = [
-                    'type' => 'ellipsis',
-                    'number' => null,
-                    'url' => null,
-                    'active' => false,
-                ];
-            }
-
-            $pages[] = [
-                'type' => 'page',
-                'number' => $page,
-                'url' => $menus->url($page),
-                'active' => $page === $currentPage,
-            ];
-
-            $previous = $page;
-        }
-
-        return $pages;
     }
 
     private function buildRatingStars(?float $avgRating): array
@@ -692,10 +638,5 @@ class PublicCatalogService
         }
 
         return $stars;
-    }
-
-    private function escapeLike(string $value): string
-    {
-        return str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $value);
     }
 }

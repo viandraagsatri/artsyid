@@ -43,72 +43,13 @@
                     </div>
                 @endif
 
-                <div class="bg-white rounded-2xl border border-stone-200/90 shadow-2xs p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div>
-                        <h1 class="text-xl sm:text-2xl font-black font-heading text-slate-dark mt-1">
-                            Verifikasi Pengajuan Artist
-                        </h1>
-                        <p class="text-xs sm:text-sm text-slate-muted mt-0.5">
-                            Tinjau kelengkapan berkas portofolio, rekening pencairan, dan ToS sebelum menyetujui akun artist baru.
-                        </p>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <a href="{{ route('admin.applications.index') }}"
-                            class="cursor-pointer min-h-11 sm:min-h-0 px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-dark font-bold text-xs font-heading transition flex items-center gap-2">
-                            <i class="fa-solid fa-rotate text-xs" aria-hidden="true"></i>
-                            <span>Refresh</span>
-                        </a>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200/90 shadow-2xs flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <span class="text-[11px] sm:text-xs text-slate-muted font-medium block">Total Pemohon</span>
-                            <span class="text-xl sm:text-2xl font-black font-heading text-slate-dark mt-1 block tabular-nums">
-                                {{ $stats['total'] }}
-                            </span>
-                        </div>
-                        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-stone-100 text-slate-dark flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-users text-sm sm:text-base" aria-hidden="true"></i>
-                        </div>
-                    </div>
-
-                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200/90 shadow-2xs flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <span class="text-[11px] sm:text-xs text-slate-muted font-medium block">Menunggu Review</span>
-                            <span class="text-xl sm:text-2xl font-black font-heading text-amber-800 mt-1 block tabular-nums">
-                                {{ $stats['pending'] }}
-                            </span>
-                        </div>
-                        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-amber-100 text-amber-900 flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-clock-rotate-left text-sm sm:text-base" aria-hidden="true"></i>
-                        </div>
-                    </div>
-
-                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200/90 shadow-2xs flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <span class="text-[11px] sm:text-xs text-slate-muted font-medium block">Disetujui</span>
-                            <span class="text-xl sm:text-2xl font-black font-heading text-emerald-800 mt-1 block tabular-nums">
-                                {{ $stats['approved'] }}
-                            </span>
-                        </div>
-                        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-circle-check text-sm sm:text-base" aria-hidden="true"></i>
-                        </div>
-                    </div>
-
-                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200/90 shadow-2xs flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <span class="text-[11px] sm:text-xs text-slate-muted font-medium block">Ditolak</span>
-                            <span class="text-xl sm:text-2xl font-black font-heading text-red-800 mt-1 block tabular-nums">
-                                {{ $stats['rejected'] }}
-                            </span>
-                        </div>
-                        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-red-100 text-red-800 flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-circle-xmark text-sm sm:text-base" aria-hidden="true"></i>
-                        </div>
-                    </div>
+                <div class="bg-white rounded-2xl border border-stone-200/90 shadow-2xs p-5 sm:p-6">
+                    <h1 class="text-xl sm:text-2xl font-black font-heading text-slate-dark">
+                        Verifikasi Pengajuan Artist
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-muted mt-0.5">
+                        Tinjau kelengkapan berkas portofolio, rekening pencairan, dan ToS sebelum menyetujui akun artist baru.
+                    </p>
                 </div>
 
                 <div class="bg-white rounded-2xl border border-stone-200/90 shadow-2xs p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
@@ -118,15 +59,15 @@
                             Semua ({{ $tabCounts['total'] }})
                         </a>
                         <a href="{{ route('admin.applications.index', ['status' => 'pending', 'search' => $search]) }}"
-                            class="min-h-10 px-3.5 py-2 rounded-xl text-xs font-heading font-bold transition whitespace-nowrap flex items-center {{ $filter === 'pending' ? 'bg-amber-100 text-amber-900 border border-amber-300 shadow-xs' : 'text-slate-muted hover:text-slate-dark hover:bg-stone-50' }}">
+                            class="min-h-10 px-3.5 py-2 rounded-xl text-xs font-heading font-bold transition whitespace-nowrap flex items-center {{ $filter === 'pending' ? 'bg-pastel-200 text-slate-dark border border-pastel-300 shadow-xs' : 'text-slate-muted hover:text-slate-dark hover:bg-stone-50' }}">
                             Menunggu ({{ $tabCounts['pending'] }})
                         </a>
                         <a href="{{ route('admin.applications.index', ['status' => 'approved', 'search' => $search]) }}"
-                            class="min-h-10 px-3.5 py-2 rounded-xl text-xs font-heading font-bold transition whitespace-nowrap flex items-center {{ $filter === 'approved' ? 'bg-emerald-100 text-emerald-900 border border-emerald-300 shadow-xs' : 'text-slate-muted hover:text-slate-dark hover:bg-stone-50' }}">
+                            class="min-h-10 px-3.5 py-2 rounded-xl text-xs font-heading font-bold transition whitespace-nowrap flex items-center {{ $filter === 'approved' ? 'bg-pastel-200 text-slate-dark border border-pastel-300 shadow-xs' : 'text-slate-muted hover:text-slate-dark hover:bg-stone-50' }}">
                             Disetujui ({{ $tabCounts['approved'] }})
                         </a>
                         <a href="{{ route('admin.applications.index', ['status' => 'rejected', 'search' => $search]) }}"
-                            class="min-h-10 px-3.5 py-2 rounded-xl text-xs font-heading font-bold transition whitespace-nowrap flex items-center {{ $filter === 'rejected' ? 'bg-red-100 text-red-900 border border-red-300 shadow-xs' : 'text-slate-muted hover:text-slate-dark hover:bg-stone-50' }}">
+                            class="min-h-10 px-3.5 py-2 rounded-xl text-xs font-heading font-bold transition whitespace-nowrap flex items-center {{ $filter === 'rejected' ? 'bg-pastel-200 text-slate-dark border border-pastel-300 shadow-xs' : 'text-slate-muted hover:text-slate-dark hover:bg-stone-50' }}">
                             Ditolak ({{ $tabCounts['rejected'] }})
                         </a>
                     </div>
@@ -187,6 +128,8 @@
                                 $pastRejections = $cardData['pastRejections'];
                                 $isReapplication = $cardData['isReapplication'];
                                 $isBlocked = $cardData['isBlocked'];
+                                $hasClientOrders = $cardData['hasClientOrders'] ?? false;
+                                $clientOrdersCount = $cardData['clientOrdersCount'] ?? 0;
                                 $canApprove = $cardData['canApprove'];
                                 $canReject = $cardData['canReject'];
                                 $bisaList = $cardData['bisaList'];
@@ -232,6 +175,11 @@
                                                         <i class="fa-solid fa-ban mr-1" aria-hidden="true"></i> Akun Diblokir
                                                     </span>
                                                 @endif
+                                                @if ($hasClientOrders)
+                                                    <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-[10px] font-bold font-heading">
+                                                        <i class="fa-solid fa-receipt mr-1" aria-hidden="true"></i> {{ $clientOrdersCount }} Riwayat Pesanan Client
+                                                    </span>
+                                                @endif
                                             </div>
                                             <p class="text-xs text-slate-muted mt-0.5">
                                                 @if ($appStatus === 'pending')
@@ -254,7 +202,7 @@
                                     <div class="flex items-center gap-2 shrink-0">
                                         @if ($appStatus === 'pending')
                                             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-xs font-bold font-heading">
-                                                <span class="w-2 h-2 rounded-full bg-amber-600 animate-pulse"></span>
+                                                <span class="w-2 h-2 rounded-full bg-amber-600"></span>
                                                 Menunggu Verifikasi
                                             </span>
                                         @elseif ($appStatus === 'approved')
@@ -344,11 +292,16 @@
                                         <span>Lihat Detail Berkas</span>
                                     </button>
 
-                                    @if ($canApprove || $canReject || ($appStatus === 'pending' && $isBlocked))
+                                    @if ($canApprove || $canReject || ($appStatus === 'pending' && ($isBlocked || $hasClientOrders)))
                                         <div class="flex flex-wrap items-center justify-end gap-2.5">
                                             @if ($appStatus === 'pending' && $isBlocked)
                                                 <span class="px-3 py-1.5 rounded-xl bg-red-50 text-red-800 border border-red-200 text-[11px] font-bold font-heading">
                                                     Akun diblokir (tidak dapat disetujui)
+                                                </span>
+                                            @endif
+                                            @if ($appStatus === 'pending' && $hasClientOrders && !$isBlocked)
+                                                <span class="px-3 py-1.5 rounded-xl bg-red-50 text-red-800 border border-red-200 text-[11px] font-bold font-heading">
+                                                    Memiliki riwayat pesanan Client (tidak dapat disetujui)
                                                 </span>
                                             @endif
                                             @if ($canReject)

@@ -39,10 +39,10 @@ class CommissionMenuController extends Controller
                 'search' => $request->query('search', ''),
             ],
             [
-                'has_addon_store_errors' => $errorBag instanceof ViewErrorBag && $errorBag->getBag('addonStore')->any(),
-                'has_addon_update_errors' => $errorBag instanceof ViewErrorBag && $errorBag->getBag('addonUpdate')->any(),
+                'has_addon_store_errors' => $errorBag instanceof ViewErrorBag && $errorBag->getBag('addonStore')->isNotEmpty(),
+                'has_addon_update_errors' => $errorBag instanceof ViewErrorBag && $errorBag->getBag('addonUpdate')->isNotEmpty(),
                 'flash_open_menu_id' => $request->session()->get('open_addon_menu_id'),
-                'old_input' => $request->session()->getOldInput(),
+                'old_input' => $request->old(),
             ]
         );
 
@@ -52,7 +52,7 @@ class CommissionMenuController extends Controller
     public function create_menu(Request $request): View
     {
         $categories = $this->service->getCategories();
-        $form = $this->service->buildFormViewData(null, $request->session()->getOldInput());
+        $form = $this->service->buildFormViewData(null, $request->old());
 
         return view('artist.menus.form_create_menu', compact('categories', 'form'));
     }
@@ -83,7 +83,7 @@ class CommissionMenuController extends Controller
         $artist = Auth::user();
         $menu = $this->service->getMenuForEdit($artist, $menu);
         $categories = $this->service->getCategories();
-        $form = $this->service->buildFormViewData($menu, $request->session()->getOldInput());
+        $form = $this->service->buildFormViewData($menu, $request->old());
 
         return view('artist.menus.edit', compact('menu', 'categories', 'form'));
     }

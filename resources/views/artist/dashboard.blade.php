@@ -17,24 +17,24 @@
 
             <main class="p-4 sm:p-6 lg:p-8 space-y-8 max-w-7xl w-full mx-auto">
 
-                <div class="bg-linear-to-r from-pastel-100 via-pastel-200/90 to-pastel-100 rounded-2xl p-5 sm:p-6 border border-pastel-300 shadow-2xs">
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200/90 shadow-2xs">
                     <div class="flex items-start gap-4">
                         <div
-                            class="w-14 h-14 rounded-2xl bg-white text-slate-dark font-black font-heading flex items-center justify-center shrink-0 shadow-2xs text-xl border border-pastel-300">
+                            class="w-12 h-12 rounded-2xl bg-pastel-100 text-slate-dark font-black font-heading flex items-center justify-center shrink-0 text-lg border border-pastel-300">
                             {{ strtoupper(substr($artist->name, 0, 2)) }}
                         </div>
                         <div>
                             <div class="flex items-center gap-2 flex-wrap">
+                                <h1 class="text-lg sm:text-xl font-black font-heading text-slate-dark">
+                                    Halo, {{ $artist->name }}
+                                </h1>
                                 <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold font-heading inline-flex items-center gap-1">
-                                    <i class="fa-solid fa-circle-check text-emerald-600 text-[10px]"></i>
+                                    <i class="fa-solid fa-circle-check text-emerald-600 text-[10px]" aria-hidden="true"></i>
                                     Artist Terverifikasi
                                 </span>
                             </div>
-                            <h1 class="text-xl sm:text-2xl font-black font-heading text-slate-dark mt-1">
-                                Halo, {{ $artist->name }}!
-                            </h1>
-                            <p class="text-xs text-slate-body mt-1 leading-relaxed max-w-2xl">
-                                Kelola paket komisi seni Anda, tinjau pesanan masuk, dan unggah draf karya bertahap dengan proteksi watermark otomatis.
+                            <p class="text-xs sm:text-sm text-slate-muted mt-1 leading-relaxed">
+                                Kelola paket komisi, konfirmasi pesanan masuk, dan unggah progres pengerjaan Anda.
                             </p>
                         </div>
                     </div>
@@ -71,7 +71,7 @@
                             <span class="text-xs text-slate-muted font-medium block">Total Dana Dicairkan</span>
                             <div class="flex items-baseline gap-2 mt-1">
                                 <span class="text-2xl font-black font-heading text-slate-dark">
-                                    Rp. {{ number_format($metrics['totalEarnings'], 0, ',', '.') }}
+                                    Rp {{ number_format($metrics['totalEarnings'], 0, ',', '.') }}
                                 </span>
                             </div>
                         </div>
@@ -88,7 +88,7 @@
                             <span class="text-xs text-slate-muted font-medium block">Menunggu Transfer Admin</span>
                             <div class="flex items-baseline gap-2 mt-1">
                                 <span class="text-2xl font-black font-heading {{ $metrics['pendingPayouts'] > 0 ? 'text-sky-700' : 'text-slate-dark' }}">
-                                    Rp. {{ number_format($metrics['pendingPayouts'], 0, ',', '.') }}
+                                    Rp {{ number_format($metrics['pendingPayouts'], 0, ',', '.') }}
                                 </span>
                             </div>
                         </div>
@@ -178,7 +178,7 @@
                                                 Rp {{ number_format($req->total_amount, 0, ',', '.') }}
                                             </span>
                                         </div>
-                                        <a href="{{ route('artist.orders.index') }}"
+                                        <a href="{{ route('artist.orders.show', ['order' => $req->id]) }}"
                                             class="px-4 py-2 rounded-xl bg-pastel-200 hover:bg-pastel-300 text-slate-dark font-bold text-xs font-heading shadow-2xs transition">
                                             Tinjau Request
                                         </a>
@@ -245,8 +245,8 @@
                                             <span class="text-xs font-extrabold font-heading text-slate-dark bg-stone-100 px-3 py-1 rounded-full border border-stone-200">
                                                 Nilai: Rp {{ number_format($order->total_amount, 0, ',', '.') }}
                                             </span>
-                                            <a href="{{ route('artist.tracker.index') }}" class="px-3.5 py-1.5 rounded-xl bg-pastel-200 hover:bg-pastel-300 text-slate-dark font-bold text-xs font-heading transition">
-                                                Update Draf WIP
+                                            <a href="{{ route('artist.tracker.index', ['order' => $order->id]) }}" class="px-3.5 py-1.5 rounded-xl bg-pastel-200 hover:bg-pastel-300 text-slate-dark font-bold text-xs font-heading transition">
+                                                Unggah Progres
                                             </a>
                                         </div>
                                     </div>
@@ -258,8 +258,9 @@
                                                 $stepName = $track?->stage_name ?? $stageNames[$step];
                                                 $isApproved = $track && $track->status === 'approved';
                                                 $isReview = $track && $track->status === 'review';
+                                                $isRevision = $track && $track->status === 'revision';
                                             @endphp
-                                            <div class="flex flex-col items-center {{ !$isApproved && !$isReview ? 'opacity-40' : '' }}">
+                                            <div class="flex flex-col items-center {{ !$isApproved && !$isReview && !$isRevision ? 'opacity-40' : '' }}">
                                                 @if ($isApproved)
                                                     <div class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-xs shadow-xs mb-1.5">
                                                         <i class="fa-solid fa-check"></i>
@@ -267,11 +268,17 @@
                                                     <span class="text-xs font-bold text-slate-dark font-heading">{{ $step }}. {{ $stepName }}</span>
                                                     <span class="text-[10px] text-emerald-700 font-medium">Selesai</span>
                                                 @elseif ($isReview)
-                                                    <div class="w-8 h-8 rounded-full bg-pastel-300 border-2 border-amber-500 text-slate-dark flex items-center justify-center font-bold text-xs shadow-xs mb-1.5 animate-pulse">
+                                                    <div class="w-8 h-8 rounded-full bg-pastel-300 border-2 border-amber-500 text-slate-dark flex items-center justify-center font-bold text-xs shadow-xs mb-1.5">
                                                         {{ $step }}
                                                     </div>
                                                     <span class="text-xs font-bold text-amber-800 font-heading">{{ $step }}. {{ $stepName }}</span>
                                                     <span class="text-[10px] text-amber-700 font-bold">Review Client</span>
+                                                @elseif ($isRevision)
+                                                    <div class="w-8 h-8 rounded-full bg-sky-100 border-2 border-sky-400 text-sky-900 flex items-center justify-center font-bold text-xs shadow-xs mb-1.5">
+                                                        {{ $step }}
+                                                    </div>
+                                                    <span class="text-xs font-bold text-sky-900 font-heading">{{ $step }}. {{ $stepName }}</span>
+                                                    <span class="text-[10px] text-sky-800 font-bold">Perlu Revisi</span>
                                                 @else
                                                     <div class="w-8 h-8 rounded-full bg-stone-100 border border-stone-300 text-slate-500 flex items-center justify-center font-bold text-xs mb-1.5">
                                                         {{ $step }}
@@ -321,7 +328,7 @@
                                             </p>
                                         </div>
                                         <span class="text-xs font-black font-heading text-slate-dark shrink-0">
-                                            Rp. {{ number_format($menu->base_price, 0, ',', '.') }}
+                                            Rp {{ number_format($menu->base_price, 0, ',', '.') }}
                                         </span>
                                     </div>
                                 @endforeach

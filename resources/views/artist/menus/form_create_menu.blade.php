@@ -42,10 +42,6 @@
                 @endif
 
                 <div class="bg-white rounded-2xl border border-stone-200/90 shadow-2xs p-5 sm:p-6">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-pastel-100 border border-pastel-300 text-[11px] font-bold font-heading text-amber-900 mb-2">
-                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                        <span>Paket Baru</span>
-                    </span>
                     <h1 class="text-xl sm:text-2xl font-black font-heading text-slate-dark">
                         Tambah Paket Menu Komisi
                     </h1>

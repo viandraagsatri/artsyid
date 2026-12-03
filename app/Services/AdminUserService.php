@@ -109,7 +109,9 @@ class AdminUserService
     {
         $isArtist = $user->role === 'artist';
         $reports = $isArtist ? ($user->reportsAgainst ?? collect()) : collect();
-        $uniqueReporters = $isArtist ? $reports->pluck('reporter_id')->unique()->count() : 0;
+        $uniqueReporters = $isArtist
+            ? $reports->where('status', '!=', 'dismissed')->pluck('reporter_id')->unique()->count()
+            : 0;
         $reportsAgainstCount = $isArtist ? (int) ($user->reports_against_count ?? $reports->count()) : 0;
 
         $createdAtFormatted = $user->created_at
@@ -231,42 +233,48 @@ class AdminUserService
             throw new \DomainException('Anda tidak dapat mengubah role akun Anda sendiri.');
         }
 
-        if ($target->role === 'artist') {
-            throw new \DomainException('Role akun Artist tidak dapat diubah melalui halaman Kelola Pengguna.');
-        }
-
         if (!in_array($newRole, ['user', 'admin'], true)) {
             throw new \DomainException('Role hanya dapat diubah antara user dan admin.');
         }
 
-        if ($target->role === $newRole) {
-            throw new \DomainException('Role yang dipilih sama dengan role akun saat ini.');
-        }
+        return DB::transaction(function () use ($target, $newRole) {
+            $lockedTarget = User::whereKey($target->id)->lockForUpdate()->firstOrFail();
 
-        if ($target->is_blocked && $newRole === 'admin') {
-            throw new \DomainException('Akun yang sedang diblokir tidak dapat diubah menjadi Administrator. Buka blokir terlebih dahulu.');
-        }
+            if ($lockedTarget->role === 'artist') {
+                throw new \DomainException('Role akun Artist tidak dapat diubah melalui halaman Kelola Pengguna.');
+            }
 
-        if ($newRole === 'admin' && $target->artistApplications()->where('status', 'pending')->exists()) {
-            throw new \DomainException('Pengguna ini masih memiliki pengajuan Artist berstatus menunggu verifikasi. Tinjau atau tolak pengajuannya terlebih dahulu.');
-        }
+            if ($lockedTarget->role === $newRole) {
+                throw new \DomainException('Role yang dipilih sama dengan role akun saat ini.');
+            }
 
-        DB::transaction(function () use ($target, $newRole) {
-            $oldRole = $target->role;
+            if ($lockedTarget->is_blocked && $newRole === 'admin') {
+                throw new \DomainException('Akun yang sedang diblokir tidak dapat diubah menjadi Administrator. Buka blokir terlebih dahulu.');
+            }
 
-            $target->update([
+            if ($newRole === 'admin' && $lockedTarget->artistApplications()->where('status', 'pending')->exists()) {
+                throw new \DomainException('Pengguna ini masih memiliki pengajuan Artist berstatus menunggu verifikasi. Tinjau atau tolak pengajuannya terlebih dahulu.');
+            }
+
+            if ($lockedTarget->role === 'user' && $newRole === 'admin' && $lockedTarget->ordersAsClient()->exists()) {
+                throw new \DomainException('Akun Client ini sudah memiliki riwayat pesanan komisi sehingga role-nya tidak dapat diubah menjadi Administrator agar akses arsip pesanan dan kwitansinya tetap aman.');
+            }
+
+            $oldRole = $lockedTarget->role;
+
+            $lockedTarget->update([
                 'role' => $newRole,
             ]);
 
             $this->notificationService->notifyUser(
-                $target,
+                $lockedTarget,
                 'Perubahan Role Akun',
                 "Role akun Anda diperbarui oleh administrator dari {$oldRole} menjadi {$newRole}.",
                 route('dashboard')
             );
-        });
 
-        return $target->fresh();
+            return $lockedTarget->fresh();
+        });
     }
 
     public function blockUser(User $target, User $admin, string $reason): User

@@ -21,12 +21,14 @@ class DaftarArtist extends Controller
         }
 
         $hasPending = $service->hasPendingApplication($user->id);
+        $clientOrdersCount = $service->getClientOrdersCount($user->id);
+        $hasClientOrders = $clientOrdersCount > 0;
         $lastRejected = $service->getLastRejectedApplication($user->id);
         $previousProfile = $user->artistProfile;
         $history = $service->getApplicationHistory($user->id);
         $previousLinks = $service->getLastRejectedLinks($user->id);
 
-        return view('daftar_artist', compact('hasPending', 'lastRejected', 'previousProfile', 'history', 'previousLinks'));
+        return view('daftar_artist', compact('hasPending', 'clientOrdersCount', 'hasClientOrders', 'lastRejected', 'previousProfile', 'history', 'previousLinks'));
     }
 
     public function store(ArtistApplicationRequest $request, ArtistApplicationService $service)
@@ -41,7 +43,15 @@ class DaftarArtist extends Controller
             return redirect()->route('register.artist');
         }
 
-        $service->storeApplication($user, $request->validated());
+        if ($service->hasClientOrders($user->id)) {
+            return redirect()->route('register.artist')->with('error', 'Akun yang sudah memiliki riwayat pesanan komisi tidak dapat diubah menjadi Artist. Silakan daftar akun baru terpisah khusus untuk toko Artist.');
+        }
+
+        try {
+            $service->storeApplication($user, $request->validated());
+        } catch (\DomainException $e) {
+            return redirect()->route('register.artist')->with('error', $e->getMessage());
+        }
 
         return redirect()->route('register.artist')->with('success', 'Pengajuan terkirim! Admin akan memverifikasi portofolio kamu.');
     }

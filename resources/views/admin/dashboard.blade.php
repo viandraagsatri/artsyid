@@ -19,14 +19,9 @@
 
                 <div class="bg-white rounded-2xl border border-stone-200/90 shadow-2xs p-5 sm:p-6 ">
                     <div>
-                        <div class="flex items-center gap-2">
-                            <span class="px-2.5 py-1 rounded-md bg-pastel-200 text-amber-900 font-bold text-[10px] font-heading uppercase tracking-wider">
-                                Administrator Portal
-                            </span>
-                            <span class="text-xs text-slate-muted">
-                                • {{ now()->timezone('Asia/Jakarta')->translatedFormat('l, d F Y') }} WIB
-                            </span>
-                        </div>
+                        <span class="text-xs text-slate-muted font-medium block">
+                            {{ now()->timezone('Asia/Jakarta')->translatedFormat('l, d F Y') }} WIB
+                        </span>
                         <h1 class="text-xl sm:text-2xl font-black font-heading text-slate-dark mt-1">
                             Ringkasan Platform dan Operasional
                         </h1>
@@ -47,7 +42,7 @@
                                     {{ $metrics['pendingApplicationsCount'] }}
                                 </span>
                                 @if ($metrics['pendingApplicationsCount'] > 0)
-                                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
                                 @endif
                             </div>
                         </div>
@@ -120,13 +115,33 @@
 
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                         @foreach ($actionItems as $item)
+                            @php
+                                $actionColorClasses = match ($item['color'] ?? 'stone') {
+                                    'rose' => [
+                                        'icon' => 'bg-rose-100 text-rose-800',
+                                        'badge' => 'bg-rose-50 text-rose-800 border border-rose-200',
+                                    ],
+                                    'sky' => [
+                                        'icon' => 'bg-sky-100 text-sky-800',
+                                        'badge' => 'bg-sky-50 text-sky-800 border border-sky-200',
+                                    ],
+                                    'amber' => [
+                                        'icon' => 'bg-amber-100 text-amber-800',
+                                        'badge' => 'bg-amber-50 text-amber-800 border border-amber-200',
+                                    ],
+                                    default => [
+                                        'icon' => 'bg-stone-100 text-slate-dark',
+                                        'badge' => 'bg-stone-100 text-slate-dark border border-stone-200',
+                                    ],
+                                };
+                            @endphp
                                 <div class="bg-white rounded-2xl border border-stone-200/90 shadow-2xs p-4 flex flex-col justify-between space-y-3">
                                     <div class="flex items-start gap-3">
-                                        <div class="w-10 h-10 rounded-xl bg-{{ $item['color'] }}-100 text-{{ $item['color'] }}-800 flex items-center justify-center shrink-0 text-base">
+                                        <div class="w-10 h-10 rounded-xl {{ $actionColorClasses['icon'] }} flex items-center justify-center shrink-0 text-base">
                                             <i class="{{ $item['icon'] }}"></i>
                                         </div>
                                         <div>
-                                            <span class="px-2 py-0.5 rounded-full bg-{{ $item['color'] }}-50 text-{{ $item['color'] }}-800 border border-{{ $item['color'] }}-200 text-[10px] font-bold font-heading">
+                                            <span class="px-2 py-0.5 rounded-full {{ $actionColorClasses['badge'] }} text-[10px] font-bold font-heading">
                                                 {{ $item['badge'] }}
                                             </span>
                                             <h4 class="font-heading font-bold text-xs sm:text-sm text-slate-dark mt-1">
@@ -155,7 +170,7 @@
                             <h3 class="font-heading font-bold text-sm sm:text-base text-slate-dark">
                                 Pengguna Artsy.ID
                             </h3>
-                            <p class="text-xs text-slate-muted">Total entitas aktif di database platform.</p>
+                            <p class="text-xs text-slate-muted">Ringkasan akun dan layanan yang terdaftar.</p>
                         </div>
 
                         <div class="space-y-3 text-xs">
@@ -283,7 +298,28 @@
                     @else
                         <div class="space-y-3">
                             @foreach ($recentOrders as $order)
-                                <div class="bg-white rounded-2xl border border-stone-200/90 shadow-2xs p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs">
+                                @php
+                                    $recentStatusLabels = [
+                                        'pending_review' => 'Menunggu Review',
+                                        'rejected' => 'Ditolak Artist',
+                                        'awaiting_dp' => 'Menunggu DP',
+                                        'on_progress' => 'Sedang Dikerjakan',
+                                        'review' => 'Review Client',
+                                        'revision' => 'Dalam Revisi',
+                                        'awaiting_final_payment' => 'Menunggu Pelunasan',
+                                        'completed' => 'Selesai',
+                                        'cancelled' => 'Dibatalkan',
+                                        'refunded' => 'Dana Dikembalikan',
+                                    ];
+                                    $recentStatusBadge = match ($order->status) {
+                                        'completed' => 'bg-emerald-50 text-emerald-800 border border-emerald-200',
+                                        'refunded' => 'bg-sky-50 text-sky-800 border border-sky-200',
+                                        'cancelled', 'rejected' => 'bg-rose-50 text-rose-800 border border-rose-200',
+                                        default => 'bg-amber-50 text-amber-800 border border-amber-200',
+                                    };
+                                @endphp
+                                <a href="{{ route('admin.orders.show', ['order' => $order->id]) }}"
+                                    class="bg-white rounded-2xl border border-stone-200/90 hover:border-pastel-400 shadow-2xs p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs transition">
                                     <div class="flex items-center gap-3.5">
                                         <div class="w-10 h-10 rounded-xl bg-pastel-200 text-slate-dark font-black font-heading flex items-center justify-center shrink-0">
                                             #
@@ -298,7 +334,7 @@
                                             <p class="text-slate-muted mt-0.5">
                                                 Client: <strong class="text-slate-dark">{{ $order->client?->name ?? 'Client' }}</strong> &bull;
                                                 Artist: <strong class="text-slate-dark">{{ $order->artist?->name ?? 'Artist' }}</strong> &bull;
-                                                {{ $order->created_at ? $order->created_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') : '-' }} WIB
+                                                {{ $order->created_at ? $order->created_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') . ' WIB' : '-' }}
                                             </p>
                                         </div>
                                     </div>
@@ -306,16 +342,15 @@
                                     <div class="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
                                         <div class="text-right">
                                             <span class="text-[10px] text-slate-muted uppercase font-bold block">Nilai Escrow</span>
-                                            <span class="text-xs sm:text-sm font-black font-heading text-slate-dark">
+                                            <span class="text-xs sm:text-sm font-black font-heading text-slate-dark tabular-nums">
                                                 Rp {{ number_format($order->total_amount, 0, ',', '.') }}
                                             </span>
                                         </div>
-                                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold font-heading capitalize
-                                            {{ $order->status === 'completed' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200' }}">
-                                            {{ str_replace('_', ' ', $order->status) }}
+                                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold font-heading {{ $recentStatusBadge }}">
+                                            {{ $recentStatusLabels[$order->status] ?? str_replace('_', ' ', $order->status) }}
                                         </span>
                                     </div>
-                                </div>
+                                </a>
                             @endforeach
                         </div>
                     @endif
