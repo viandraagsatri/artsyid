@@ -1,3 +1,9 @@
+@php
+    $user = $user ?? Auth::user();
+    $isOwner = $isOwner ?? (Auth::id() === $user->id);
+    $tanggalGabungFormated = $tanggalGabungFormated ?? \Carbon\Carbon::parse($user->created_at)->locale('id')->translatedFormat('d F Y');
+@endphp
+
 @extends('layouts.app')
 
 @section('content')
@@ -8,7 +14,7 @@
         <a href="{{ route('dashboard') }}" class="flex justify-center items-center absolute top-4 left-4 w-10 h-10 bg-bg-light/60 rounded-full hover:bg-bg-light/80 transition-all duration-200">
            <i class="fa-solid fa-arrow-left text-slate-dark/70 text-2xl cursor-pointer hover:text-slate-dark transition-all duration-200"></i>
         </a>
-        <img src="{{ Auth::user()->banner_url ?? asset('images/default_banner.jpg') }}" 
+        <img src="{{ $user->banner_url ?? asset('images/default_banner.jpg') }}" 
             alt="Banner Profil" 
             class="w-full h-full object-cover">
 
@@ -36,7 +42,7 @@
         <!-- kiri -->
         <div class="col-span-4 bg-bg-light p-10 flex flex-col gap-2">
             <div class="relative w-36 h-36 -mt-28">
-                <img src="{{ Auth::user()->foto_url ?? asset('images/default_profile.jpg') }}" alt="" class="w-full h-full object-cover rounded-full absolute  border-3 border-slate-dark">
+                <img src="{{ $user->foto_url ?? asset('images/default_profile.jpg') }}" alt="" class="w-full h-full object-cover rounded-full absolute  border-3 border-slate-dark">
                 <form action="{{ route('profile.photo.update') }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     @method('PATCH')
@@ -59,12 +65,12 @@
             @enderror
             
             <div class="pt-7 pb-4">
-                <h2 class=" font-bold text-slate-dark text-3xl">{{ Auth::user()-> name }}</h2>
+                <h2 class=" font-bold text-slate-dark text-3xl">{{ $user-> name }}</h2>
                 <p class="font-light text-sm text-slate-dark opacity-75"> Bergabung pada {{ $tanggalGabungFormated }} </p>
             </div>
             <div class="bg-slate-muted/7 w-full min-h-20 rounded-xl px-5 py-4">
-                @if (Auth::user()->bio)
-                    <p class="text-slate-dark whitespace-pre-line">{{ Auth::user()->bio }}</p>
+                @if ($user->bio)
+                    <p class="text-slate-dark whitespace-pre-line">{{ $user->bio }}</p>
                 
                 @else
                     <h2 class="text-slate-dark italic opacity-70">Bio belum ditambahkan.</h2>
@@ -77,9 +83,22 @@
             <!-- tab -->
             <div class="border-b border-gray-200 mb-6">
                 <nav class="flex gap-6">
-                    <a href="{{ route('profile.katalog') }}" class="pb-2 border-b-2 border-pastel-200 font-semibold text-slate-dark">Commission</a>
-                    <a href="{{ route('profile.portofolio') }}" class="pb-2 text-slate-muted hover:text-slate-dark">Portofolio</a>
-                    <a href="{{ route('profile.setting') }}" class="pb-2 text-slate-muted hover:text-slate-dark">Setting</a>
+                    <a href="{{ $isOwner ? route('profile.katalog') : route('profile.user.katalog', $user->id) }}"
+                    class="{{ request()->routeIs('profile.katalog', 'profile.user.katalog') ? 'font-bold text-slate-dark border-b-2 border-slate-dark' : 'text-gray-500' }}">
+                        Commission
+                    </a>
+
+                    <a href="{{ $isOwner ? route('profile.portofolio') : route('profile.user.portofolio', $user->id) }}"
+                    class="{{ request()->routeIs('profile.portofolio', 'profile.user.portofolio') ? 'font-bold text-slate-dark border-b-2 border-slate-dark' : 'text-gray-500' }}">
+                        Portofolio
+                    </a>
+
+                    @if ($isOwner)
+                        <a href="{{ route('profile.setting') }}"
+                        class="{{ request()->routeIs('profile.setting') ? 'font-bold text-slate-dark border-b-2 border-slate-dark' : 'text-gray-500' }}">
+                            Setting
+                        </a>
+                    @endif
                 </nav>
             </div>
             <div>

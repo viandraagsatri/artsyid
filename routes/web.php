@@ -49,6 +49,11 @@ Route::group(['middleware' => ['auth', 'not_blocked']], function () {
     Route::patch('/profile/photo', [ProfileController::class, 'updatePhoto'])->name('profile.photo.update');
     Route::patch('/profile/banner', [ProfileController::class, 'updateBanner'])->name('profile.banner.update');
     Route::put('/profile/setting/updatePassword', [ProfileController::class, 'updatePassword'])->name('setting.updatePassword');
+    
+    Route::get('/profile/{user}', [ProfileController::class, 'index'])->whereNumber('user')->name('profile.user');
+    Route::get('/profile/{user}/katalog', [ProfileController::class, 'katalog'])->whereNumber('user')->name('profile.user.katalog');
+    Route::get('/profile/{user}/portofolio', [ProfileController::class, 'portofolio'])->whereNumber('user')->name('profile.user.portofolio');
+    
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
     Route::get('/register/artist', [DaftarArtist::class, 'index'])->name('register.artist');

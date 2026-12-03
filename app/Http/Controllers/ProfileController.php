@@ -7,6 +7,7 @@ use App\Http\Requests\UpdatePasswordRequest;
 use App\Http\Requests\UpdateProfileBannerRequest;
 use App\Http\Requests\UpdateProfilePhotoRequest;
 use App\Http\Requests\UpdateProfileRequest;
+use App\Models\CommissionMenu;
 use App\Models\Portfolio;
 use App\Models\User;
 use App\Services\ProfileService;
@@ -15,56 +16,75 @@ use Carbon\Carbon;
 
 class ProfileController extends Controller
 {
-    public function index() {
-        $role = Auth::user()->role;
-        $tanggalGabung = Auth::user() -> created_at;
+    public function index(?User $user = null) {
+        $user = $user ?? Auth::user();
+        $isOwner = Auth::id() === $user->id;
+
+        $role = $user->role;
+        $tanggalGabung = $user->created_at;
         $tanggalGabungFormated = Carbon::parse($tanggalGabung)->locale('id')->translatedFormat('d F Y');
 
         if ($role == 'user') {
-            return view('user.profile', compact('tanggalGabungFormated'));
+            return view('user.profile', compact('user', 'isOwner', 'tanggalGabungFormated'));
         } elseif ($role == 'admin') {
-            return view('admin.profile');
+            if (!$isOwner) {
+                abort(404);
+            }
+            return view('admin.profile', compact('user', 'isOwner', 'tanggalGabungFormated'));
         } elseif ($role == 'artist') {
-            return redirect()->route('profile.katalog');
+            return $isOwner
+                ? redirect()->route('profile.katalog')
+                : redirect()->route('profile.user.katalog', $user->id);
         }
-
         abort(404);
     }
 
-    public function katalog() 
+    public function katalog(?User $user = null) 
     {
-        $tanggalGabung = Auth::user() -> created_at;
+        $user = $user ?? Auth::user();
+        $isOwner = Auth::id() === $user->id;
+
+        $tanggalGabung = $user -> created_at;
         $tanggalGabungFormated = Carbon::parse($tanggalGabung)->locale('id')->translatedFormat('d F Y');
         
-        if (Auth::user()->role !== 'artist') {
+        if ($user->role !== 'artist') {
             return redirect()->route('profile');
         }
 
-        return view('artist.profile.katalog', compact('tanggalGabungFormated'));
+        $katalog = CommissionMenu::with('category')
+            ->where('artist_id', $user->id)
+            ->get();
+
+        return view('artist.profile.katalog', compact('tanggalGabungFormated', 'katalog', 'isOwner', 'user'));
     }
 
-    public function portofolio() 
+    public function portofolio(?User $user = null) 
     {
-        if (Auth::user()->role !== 'artist') {
+        $user = $user ?? Auth::user();
+        $isOwner = Auth::id() === $user->id;
+    
+        if ($user->role !== 'artist') {
             return redirect()->route('profile');
         }
-        $tanggalGabung = Auth::user() -> created_at;
+        $tanggalGabung = $user -> created_at;
         $tanggalGabungFormated = Carbon::parse($tanggalGabung)->locale('id')->translatedFormat('d F Y');
         
 
-        $portofolios = Portfolio::where('artist_id', Auth::id())
+        $portofolios = Portfolio::where('artist_id', $user->id)
                                 ->latest()
                                 ->get();
 
-        return view('artist.profile.portofolio', compact('tanggalGabungFormated', 'portofolios'));
+        return view('artist.profile.portofolio', compact('tanggalGabungFormated', 'portofolios', 'isOwner','user'));
     }
 
     public function settings() 
     {
-        $tanggalGabung = Auth::user() -> created_at;
+        $user = Auth::user();
+        $isOwner = true;
+        $tanggalGabung = $user -> created_at;
         $tanggalGabungFormated = Carbon::parse($tanggalGabung)->locale('id')->translatedFormat('d F Y');
         
-        return view('artist.profile.setting', compact('tanggalGabungFormated'));
+        return view('artist.profile.setting', compact('tanggalGabungFormated', 'isOwner', 'user'));
     }
 
     public function updatePhoto(UpdateProfilePhotoRequest $request, ProfileService $profileService)
