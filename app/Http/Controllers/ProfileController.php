@@ -2,132 +2,246 @@
 
 namespace App\Http\Controllers;
 
-
+use App\Http\Requests\UpdateArtistProfileRequest;
 use App\Http\Requests\UpdatePasswordRequest;
 use App\Http\Requests\UpdateProfileBannerRequest;
 use App\Http\Requests\UpdateProfilePhotoRequest;
 use App\Http\Requests\UpdateProfileRequest;
-use App\Models\CommissionMenu;
-use App\Models\Portfolio;
 use App\Models\User;
 use App\Services\ProfileService;
-use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+use RuntimeException;
 
 class ProfileController extends Controller
 {
-    public function index(?User $user = null) {
-        $user = $user ?? Auth::user();
-        $isOwner = Auth::id() === $user->id;
+    public function __construct(
+        private readonly ProfileService $profileService,
+    ) {
+    }
 
-        $role = $user->role;
-        $tanggalGabung = $user->created_at;
-        $tanggalGabungFormated = Carbon::parse($tanggalGabung)->locale('id')->translatedFormat('d F Y');
+    public function index(Request $request, ?User $user = null): View|RedirectResponse
+    {
+        $viewer = $request->user();
+        $target = $user ?? $viewer;
 
-        if ($role == 'user') {
-            return view('user.profile', compact('user', 'isOwner', 'tanggalGabungFormated'));
-        } elseif ($role == 'admin') {
-            if (!$isOwner) {
+        if (! $target) {
+            abort(404);
+        }
+
+        $isOwner = $viewer !== null && (int) $viewer->id === (int) $target->id;
+
+        if (! $isOwner && $target->is_blocked) {
+            abort(404);
+        }
+
+        $tanggalGabungFormated = $this->formatJoinDate($target);
+        $backUrl = $this->resolveBackUrl($isOwner);
+
+        if ($target->role === 'user') {
+            if ($viewer === null) {
                 abort(404);
             }
-            return view('admin.profile', compact('user', 'isOwner', 'tanggalGabungFormated'));
-        } elseif ($role == 'artist') {
+
+            return view('user.profile', [
+                'user'                  => $target,
+                'isOwner'               => $isOwner,
+                'tanggalGabungFormated' => $tanggalGabungFormated,
+                'backUrl'               => $backUrl,
+            ]);
+        }
+
+        if ($target->role === 'admin') {
+            if (! $isOwner) {
+                abort(404);
+            }
+
+            return view('admin.profile', [
+                'user'                  => $target,
+                'isOwner'               => true,
+                'tanggalGabungFormated' => $tanggalGabungFormated,
+                'backUrl'               => $backUrl,
+            ]);
+        }
+
+        if ($target->role === 'artist') {
             return $isOwner
                 ? redirect()->route('profile.katalog')
-                : redirect()->route('profile.user.katalog', $user->id);
+                : redirect()->route('profile.user.katalog', $target->id);
         }
+
         abort(404);
     }
 
-    public function katalog(?User $user = null) 
+    public function katalog(Request $request, ?User $user = null): View|RedirectResponse
     {
-        $user = $user ?? Auth::user();
-        $isOwner = Auth::id() === $user->id;
+        $viewer = $request->user();
+        $target = $user ?? $viewer;
 
-        $tanggalGabung = $user -> created_at;
-        $tanggalGabungFormated = Carbon::parse($tanggalGabung)->locale('id')->translatedFormat('d F Y');
-        
-        if ($user->role !== 'artist') {
-            return redirect()->route('profile');
+        if (! $target) {
+            abort(404);
         }
 
-        $katalog = CommissionMenu::with('category')
-            ->where('artist_id', $user->id)
-            ->get();
+        $isOwner = $viewer !== null && (int) $viewer->id === (int) $target->id;
 
-        return view('artist.profile.katalog', compact('tanggalGabungFormated', 'katalog', 'isOwner', 'user'));
-    }
+        if ($target->role !== 'artist' || (! $isOwner && $target->is_blocked)) {
+            if ($isOwner) {
+                return redirect()->route('profile');
+            }
 
-    public function portofolio(?User $user = null) 
-    {
-        $user = $user ?? Auth::user();
-        $isOwner = Auth::id() === $user->id;
-    
-        if ($user->role !== 'artist') {
-            return redirect()->route('profile');
+            abort(404);
         }
-        $tanggalGabung = $user -> created_at;
-        $tanggalGabungFormated = Carbon::parse($tanggalGabung)->locale('id')->translatedFormat('d F Y');
-        
 
-        $portofolios = Portfolio::where('artist_id', $user->id)
-                                ->latest()
-                                ->get();
+        $tanggalGabungFormated = $this->formatJoinDate($target);
+        $backUrl = $this->resolveBackUrl($isOwner);
+        $katalog = $this->profileService->getArtistCatalogMenus($target, ! $isOwner);
+        $katalogByCategory = $katalog->groupBy(fn ($item) => $item->category?->name ?? 'Tanpa Kategori');
 
-        return view('artist.profile.portofolio', compact('tanggalGabungFormated', 'portofolios', 'isOwner','user'));
+        return view('artist.profile.katalog', [
+            'tanggalGabungFormated' => $tanggalGabungFormated,
+            'backUrl'               => $backUrl,
+            'katalog'               => $katalog,
+            'katalogByCategory'     => $katalogByCategory,
+            'isOwner'               => $isOwner,
+            'user'                  => $target,
+        ]);
     }
 
-    public function settings() 
+    public function portofolio(Request $request, ?User $user = null): View|RedirectResponse
     {
-        $user = Auth::user();
+        $viewer = $request->user();
+        $target = $user ?? $viewer;
+
+        if (! $target) {
+            abort(404);
+        }
+
+        $isOwner = $viewer !== null && (int) $viewer->id === (int) $target->id;
+
+        if ($target->role !== 'artist' || (! $isOwner && $target->is_blocked)) {
+            if ($isOwner) {
+                return redirect()->route('profile');
+            }
+
+            abort(404);
+        }
+
+        $tanggalGabungFormated = $this->formatJoinDate($target);
+        $backUrl = $this->resolveBackUrl($isOwner);
+        $portofolios = $this->profileService->getArtistPortfolios($target);
+
+        return view('artist.profile.portofolio', [
+            'tanggalGabungFormated' => $tanggalGabungFormated,
+            'backUrl'               => $backUrl,
+            'portofolios'           => $portofolios,
+            'isOwner'               => $isOwner,
+            'user'                  => $target,
+        ]);
+    }
+
+    public function settings(Request $request): View
+    {
+        $user = $request->user()->load('artistProfile');
         $isOwner = true;
-        $tanggalGabung = $user -> created_at;
-        $tanggalGabungFormated = Carbon::parse($tanggalGabung)->locale('id')->translatedFormat('d F Y');
-        
-        return view('artist.profile.setting', compact('tanggalGabungFormated', 'isOwner', 'user'));
+        $tanggalGabungFormated = $this->formatJoinDate($user);
+        $backUrl = $this->resolveBackUrl(true);
+        $artistProfile = $user->role === 'artist' ? $user->artistProfile : null;
+        $tosText = $this->profileService->formatTosText($artistProfile);
+
+        return view('artist.profile.setting', compact(
+            'tanggalGabungFormated',
+            'backUrl',
+            'isOwner',
+            'user',
+            'artistProfile',
+            'tosText'
+        ));
     }
 
-    public function updatePhoto(UpdateProfilePhotoRequest $request, ProfileService $profileService)
+    public function updatePhoto(UpdateProfilePhotoRequest $request): RedirectResponse
     {
-        $profileService->updatePhoto(
-            Auth::user(),
-            $request->file('foto_url')
-        );
+        try {
+            $this->profileService->updatePhoto(
+                $request->user(),
+                $request->file('foto_url')
+            );
+        } catch (RuntimeException $e) {
+            return redirect()->back()->withErrors(['foto_url' => $e->getMessage()]);
+        }
 
         return redirect()->back()->with('success', 'Foto profil berhasil diperbarui!');
     }
-    
-    public function updatebanner(UpdateProfileBannerRequest $request, ProfileService $profileService)
+
+    public function updateBanner(UpdateProfileBannerRequest $request): RedirectResponse
     {
-        $profileService->updateBanner(
-            Auth::user(),
-            $request->file('banner_url')
-        );
+        try {
+            $this->profileService->updateBanner(
+                $request->user(),
+                $request->file('banner_url')
+            );
+        } catch (RuntimeException $e) {
+            return redirect()->back()->withErrors(['banner_url' => $e->getMessage()]);
+        }
 
         return redirect()->back()->with('success', 'Banner berhasil diperbarui!');
     }
 
-    public function updateProfile(UpdateProfileRequest $request, ProfileService $service)
+    public function updateProfile(UpdateProfileRequest $request): RedirectResponse
     {
-        if (Auth::user()->role !== 'artist') {
-            return redirect()->route('profile');
-        }
-
-        $user = User::findOrFail(Auth::id());
-        $service->updateProfile($user, $request->validated());
+        $this->profileService->updateProfile($request->user(), $request->validated());
 
         return redirect()->route('profile.setting')->with('success', 'Profil berhasil diperbarui!');
     }
 
-    public function updatePassword(UpdatePasswordRequest $request, ProfileService $service)
+    public function updatePassword(UpdatePasswordRequest $request): RedirectResponse
     {
-        if (Auth::user()->role !== 'artist') {
-            return redirect()->route('profile');
+        $this->profileService->updatePassword($request->user(), $request->validated('password'));
+
+        return redirect()->route('profile.setting')->with('success', 'Password berhasil diubah!');
+    }
+
+    public function updateArtistProfile(UpdateArtistProfileRequest $request): RedirectResponse
+    {
+        if ($request->user()->role !== 'artist') {
+            abort(403, 'Hanya akun Artist yang dapat mengubah rekening pencairan dan ToS.');
         }
 
-        $user = User::findOrFail(Auth::id());
-        $service->updatePassword($user, $request->validated('password'));
+        $this->profileService->updateArtistProfile($request->user(), $request->validated());
 
-        return back()->with('success', 'Password berhasil diubah!');
+        return redirect()->route('profile.setting')->with('success', 'Rekening pencairan dan Syarat & Ketentuan (ToS) berhasil diperbarui!');
+    }
+
+    private function formatJoinDate(User $user): string
+    {
+        return $user->created_at
+            ? Carbon::parse($user->created_at)->locale('id')->translatedFormat('d F Y')
+            : '-';
+    }
+
+    private function resolveBackUrl(bool $isOwner): string
+    {
+        if ($isOwner) {
+            return route('dashboard');
+        }
+
+        $previous = url()->previous();
+        $prevParts = parse_url($previous);
+        $baseParts = parse_url(url('/'));
+
+        if (
+            is_array($prevParts)
+            && is_array($baseParts)
+            && ($prevParts['host'] ?? null) === ($baseParts['host'] ?? null)
+            && ($prevParts['port'] ?? null) === ($baseParts['port'] ?? null)
+        ) {
+            $path = (string) ($prevParts['path'] ?? '');
+            if ($path !== '' && $path !== '/profile' && ! str_starts_with($path, '/profile/')) {
+                return $previous;
+            }
+        }
+
+        return route('katalog');
     }
 }

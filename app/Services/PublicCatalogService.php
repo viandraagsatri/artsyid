@@ -456,6 +456,7 @@ class PublicCatalogService
             'artist_initial' => mb_strtoupper(mb_substr($artistName, 0, 1, 'UTF-8'), 'UTF-8'),
             'artist_avatar_url' => self::resolveSafeImageUrl($menu->artist?->avatar_url),
             'artist_bio' => $menu->artist?->bio ?? 'Kreator seni digital terverifikasi di platform Artsy ID.',
+            'artist_profile_url' => route('profile.user', ['user' => (int) $menu->artist_id]),
             'can_report_artist' => $viewer !== null
                 && $viewer->role === 'user'
                 && ! $viewer->is_blocked

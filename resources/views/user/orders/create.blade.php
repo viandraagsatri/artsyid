@@ -345,7 +345,7 @@
                                 <button type="submit" id="submit-order-btn"
                                     class="w-full min-h-11 py-3 px-4 rounded-xl bg-pastel-200 hover:bg-pastel-300 border border-pastel-300 text-slate-dark font-bold text-xs sm:text-sm font-heading shadow-xs hover:shadow-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
                                     <i class="fa-solid fa-paper-plane text-xs" aria-hidden="true"></i>
-                                    <span id="submit-order-btn-label">{{ $menuSummary['request_type'] === 'instant' ? 'Buat Pesanan & Terbitkan DP' : 'Kirim Request Komisi' }}</span>
+                                    <span id="submit-order-btn-label">Buat Pesanan</span>
                                 </button>
 
                                 <p class="text-[11px] text-center text-slate-muted leading-relaxed">

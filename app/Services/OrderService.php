@@ -127,7 +127,7 @@ class OrderService
         'on_progress' => [
             'label' => 'Sedang Dikerjakan',
             'tone' => 'sky',
-            'description' => 'Dana DP sudah aman di Escrow. Silakan lanjutkan unggah progres melalui Tracker WIP.',
+            'description' => 'Dana DP sudah aman di Escrow. Silakan lanjutkan unggah progres anda secara bertahap.',
         ],
         'review' => [
             'label' => 'Menunggu Tinjauan Client',

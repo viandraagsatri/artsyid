@@ -87,21 +87,27 @@
 
                         <div class="pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div class="flex items-center gap-3.5 min-w-0">
-                                <div class="relative shrink-0">
+                                <a href="{{ $detail['artist_profile_url'] }}" class="relative shrink-0 group" title="Lihat profil {{ $detail['artist_name'] }}">
                                     @if ($detail['artist_avatar_url'])
                                         <img src="{{ $detail['artist_avatar_url'] }}" alt="{{ $detail['artist_name'] }}"
-                                            class="w-12 h-12 rounded-full object-cover border-2 border-white shadow-xs ring-2 ring-pastel-200">
+                                            class="w-12 h-12 rounded-full object-cover border-2 border-white shadow-xs ring-2 ring-pastel-200 group-hover:ring-pastel-400 transition">
                                     @else
-                                        <div class="w-12 h-12 rounded-full bg-pastel-300 text-slate-dark font-bold text-base flex items-center justify-center font-heading border-2 border-white shadow-xs">
+                                        <div class="w-12 h-12 rounded-full bg-pastel-300 group-hover:bg-pastel-400 text-slate-dark font-bold text-base flex items-center justify-center font-heading border-2 border-white shadow-xs transition">
                                             {{ $detail['artist_initial'] }}
                                         </div>
                                     @endif
                                     <i class="fa-solid fa-circle-check text-amber-500 text-sm absolute -bottom-0.5 -right-0.5 bg-white rounded-full ring-2 ring-white"
                                         title="Kreator Terverifikasi"></i>
-                                </div>
+                                </a>
                                 <div class="min-w-0">
-                                    <div class="flex items-center gap-2">
-                                        <h2 class="text-sm font-bold font-heading text-slate-dark truncate">{{ $detail['artist_name'] }}</h2>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <h2 class="text-sm font-bold font-heading text-slate-dark truncate">
+                                            <a href="{{ $detail['artist_profile_url'] }}" class="hover:text-amber-700 transition">{{ $detail['artist_name'] }}</a>
+                                        </h2>
+                                        <a href="{{ $detail['artist_profile_url'] }}"
+                                            class="px-2.5 py-0.5 rounded-xl bg-pastel-100 hover:bg-pastel-200 border border-pastel-300 text-[9px] font-bold font-heading text-slate-dark transition">
+                                            <span>Lihat Profil</span>
+                                        </a>
                                     </div>
                                     <p class="text-xs text-slate-muted line-clamp-2 mt-0.5">
                                         {{ $detail['artist_bio'] }}
@@ -109,7 +115,7 @@
                                 </div>
                             </div>
 
-                            <div class="flex items-center gap-3 shrink-0">
+                            <div class="flex flex-wrap items-center gap-3 shrink-0">
                                 <div class="sm:text-right sm:border-l sm:border-stone-100 sm:pl-4">
                                     <span class="text-[10px] text-slate-muted uppercase font-heading block">Pesanan Selesai</span>
                                     <span class="text-xs font-bold text-slate-dark tabular-nums">{{ $detail['completed_orders_count'] }} Selesai</span>
@@ -352,9 +358,8 @@
                             </div>
 
                             <div class="mt-6">
-                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-dark mb-3 font-heading flex items-center justify-between">
-                                    <span>Pilih Add-ons Opsional</span>
-                                    <span class="text-[10px] font-normal text-slate-muted">Simulasi biaya</span>
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-dark mb-3 font-heading">
+                                    Pilih Add-ons Opsional
                                 </h3>
 
                                 @if (count($addons) > 0)

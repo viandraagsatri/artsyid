@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.app', ['title' => 'Unggah Portofolio - Artist Artsy ID'])
 
 @section('content')
     <div class="flex h-screen overflow-hidden bg-bg-light text-slate-body font-sans">
@@ -15,14 +15,14 @@
         <div class="flex-1 flex flex-col h-screen overflow-y-auto min-w-0">
             @include('layouts.header')
             <main class="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl w-full mx-auto">
-            <div class="bg-light rounded-2xl border border-stone-200/90 shadow-2xs p-6">
-                <h2 class="text-xl font-bold font-heading text-slate-dark">Upload Portofolio</h2>
+            <div class="bg-white rounded-2xl border border-stone-200/90 shadow-2xs p-6">
+                <h1 class="text-xl font-bold font-heading text-slate-dark">Upload Portofolio</h1>
                 <p class="text-xs text-slate-muted mt-1">Upload karya orisinal anda sebagai portofolio untuk meningkatkan kepercayaan client^^</p>
             </div>
 
             <!-- form upload portofolio.store -->
-            <form action="{{ route ('artist.portfolios.store') }}" method="POST" enctype="multipart/form-data"
-                class="bg-light rounded-2xl border border-stone-200/90 shadow-2xs p-6 space-y-5">
+            <form action="{{ route('artist.portfolios.store') }}" method="POST" enctype="multipart/form-data"
+                class="bg-white rounded-2xl border border-stone-200/90 shadow-2xs p-6 space-y-5">
                 @csrf
 
                 <!-- judul -->
@@ -36,7 +36,7 @@
                         value="{{ old('title') }}"
                         placeholder="Contoh: Full Body Anime Character - OC Commission"
                         required
-                        class="w-full rounded-xl border border-slate-muted/40 bg-light px-4 py-2.5 text-sm text-slate-dark placeholder:text-slate-muted/70 focus:border-slate-dark focus:outline-none transition-colors">
+                        class="w-full rounded-xl border border-slate-muted/40 bg-bg-light px-4 py-2.5 text-sm text-slate-dark placeholder:text-slate-muted/70 focus:border-slate-dark focus:outline-none transition-colors">
                     @error('title')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -75,14 +75,14 @@
                             name="description"
                             rows="4"
                             placeholder="Ceritakan sedikit tentang konsep, style, atau software yang digunakan..."
-                            class="w-full rounded-xl border border-slate-muted/40 bg-light px-4 py-2.5 text-sm text-slate-dark placeholder:text-slate-muted/70 focus:border-slate-dark focus:outline-none transition-colors">{{ old('description') }}</textarea>
+                            class="w-full rounded-xl border border-slate-muted/40 bg-bg-light px-4 py-2.5 text-sm text-slate-dark placeholder:text-slate-muted/70 focus:border-slate-dark focus:outline-none transition-colors">{{ old('description') }}</textarea>
                     @error('description')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div class="flex items-center justify-end gap-3 pt-2">
-                    <a href="{{ route('profile.portofolio') }}"
+                    <a href="{{ route('artist.portfolios.index') }}"
                     class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-600 transition-all duration-200 ease-in-out hover:-translate-y-px hover:bg-red-800">
                         Batal
                     </a>

@@ -65,7 +65,7 @@
                                 Rp {{ number_format($summary['escrow_amount'], 0, ',', '.') }}
                             </p>
                             <span class="text-[11px] text-slate-muted block">
-                                {{ $summary['escrow_orders_count'] }} pesanan aktif terlindungi
+                                {{ $summary['escrow_orders_count'] }} pesanan aktif
                             </span>
                         </div>
 
@@ -214,7 +214,7 @@
                                         @elseif (!empty($invoice['is_dynamic']) && $invoice['status'] === 'unpaid')
                                             Setujui atau tolak biaya tambahan ini melalui halaman Detail Pesanan.
                                         @elseif ($invoice['can_pay'])
-                                            Klik bayar untuk membuka jendela pembayaran aman Midtrans Snap.
+                                            Klik bayar tagihan untuk melanjutkan pembayaran.
                                         @elseif (!empty($invoice['can_reissue_final']))
                                             Batas waktu tagihan pelunasan berakhir. Terbitkan ulang tagihan untuk melanjutkan pembayaran.
                                         @else
@@ -254,7 +254,7 @@
                                                 data-invoice-number="{{ $invoice['invoice_number'] }}"
                                                 {{ ! $midtrans['is_configured'] ? 'disabled title="Konfigurasi Midtrans belum aktif"' : '' }}
                                                 class="js-pay-invoice-btn min-h-11 sm:min-h-10 inline-flex items-center gap-1.5 rounded-xl bg-pastel-200 hover:bg-pastel-300 border border-pastel-300 px-4 py-2 text-xs font-bold font-heading text-slate-dark shadow-2xs transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
-                                                <i class="fa-solid fa-shield-halved text-[11px]" aria-hidden="true"></i>
+                                                <i class="fa-solid fa-wallet text-[11px]" aria-hidden="true"></i>
                                                 <span>{{ $invoice['pay_cta_label'] }}</span>
                                             </button>
                                         @elseif (!empty($invoice['can_reissue_final']))
