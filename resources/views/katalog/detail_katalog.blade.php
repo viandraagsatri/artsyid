@@ -112,7 +112,7 @@
                             <div class="flex items-center gap-3 shrink-0">
                                 <div class="sm:text-right sm:border-l sm:border-stone-100 sm:pl-4">
                                     <span class="text-[10px] text-slate-muted uppercase font-heading block">Pesanan Selesai</span>
-                                    <span class="text-xs font-bold text-slate-dark tabular-nums">{{ $detail['artist_completed_orders'] }} Selesai</span>
+                                    <span class="text-xs font-bold text-slate-dark tabular-nums">{{ $detail['completed_orders_count'] }} Selesai</span>
                                 </div>
                                 @if (! empty($detail['can_report_artist']))
                                     <div class="sm:border-l sm:border-stone-100 sm:pl-4">

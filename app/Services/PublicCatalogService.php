@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Category;
 use App\Models\CommissionMenu;
-use App\Models\Order;
 use App\Models\Review;
 use App\Models\User;
 use App\Services\Concerns\InteractsWithCatalogData;
@@ -363,11 +362,6 @@ class PublicCatalogService
             ->limit(20)
             ->get();
 
-        $artistCompletedOrders = Order::query()
-            ->where('artist_id', $menu->artist_id)
-            ->where('status', 'completed')
-            ->count();
-
         $samples = $menu->samples
             ->map(function ($sample) {
                 $safeUrl = self::resolveSafeImageUrl($sample->image_url);
@@ -462,7 +456,6 @@ class PublicCatalogService
             'artist_initial' => mb_strtoupper(mb_substr($artistName, 0, 1, 'UTF-8'), 'UTF-8'),
             'artist_avatar_url' => self::resolveSafeImageUrl($menu->artist?->avatar_url),
             'artist_bio' => $menu->artist?->bio ?? 'Kreator seni digital terverifikasi di platform Artsy ID.',
-            'artist_completed_orders' => $artistCompletedOrders,
             'can_report_artist' => $viewer !== null
                 && $viewer->role === 'user'
                 && ! $viewer->is_blocked
