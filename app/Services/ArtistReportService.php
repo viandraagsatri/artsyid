@@ -6,6 +6,7 @@ use App\Models\ArtistReport;
 use App\Models\Order;
 use App\Models\User;
 use App\Services\Concerns\InteractsWithCatalogData;
+use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
@@ -622,7 +623,7 @@ class ArtistReportService
                     try {
                         $this->adminUserService->blockUser($lockedArtist, $admin, $reasonToUse);
                         $artistBlockedNow = true;
-                    } catch (\DomainException $e) {
+                    } catch (DomainException $e) {
                         throw ValidationException::withMessages([
                             'block_artist' => $e->getMessage(),
                         ]);

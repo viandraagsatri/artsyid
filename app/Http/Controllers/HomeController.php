@@ -9,13 +9,13 @@ use Illuminate\View\View;
 class HomeController extends Controller
 {
     public function __construct(
-        private readonly PublicCatalogService $service
+        private readonly PublicCatalogService $publicCatalogService
     ) {
     }
 
     public function index(Request $request): View
     {
-        $data = $this->service->getLandingPageData(
+        $data = $this->publicCatalogService->getLandingPageData(
             $request->only(['category', 'sort'])
         );
 

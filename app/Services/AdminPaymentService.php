@@ -6,6 +6,7 @@ use App\Models\Invoice;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\User;
+use DomainException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -15,9 +16,10 @@ use Illuminate\Support\Facades\DB;
 class AdminPaymentService
 {
     public function __construct(
-        private NotificationService $notificationService,
-        private OrderService $orderService
-    ) {}
+        private readonly NotificationService $notificationService,
+        private readonly OrderService $orderService
+    ) {
+    }
     public const ALLOWED_STATUS_FILTERS = ['all', 'pending', 'success', 'failed'];
 
     public const ALLOWED_INVOICE_TYPES = ['all', 'dp', 'final', 'dynamic'];
@@ -486,7 +488,7 @@ class AdminPaymentService
 
             $check = $this->canApprove($lockedPayment);
             if (!$check['allowed']) {
-                throw new \DomainException($check['reason'] ?? 'Transaksi ini tidak memenuhi syarat untuk disetujui.');
+                throw new DomainException($check['reason'] ?? 'Transaksi ini tidak memenuhi syarat untuk disetujui.');
             }
 
             $now = now();
@@ -545,11 +547,11 @@ class AdminPaymentService
             $lockedPayment->setRelation('invoice', $lockedInvoice);
 
             if ($lockedPayment->payment_status !== 'pending') {
-                throw new \DomainException('Hanya transaksi berstatus Menunggu yang dapat ditolak.');
+                throw new DomainException('Hanya transaksi berstatus Menunggu yang dapat ditolak.');
             }
 
             if ($lockedInvoice && $lockedInvoice->status === 'paid') {
-                throw new \DomainException('Transaksi tidak dapat ditolak karena invoice terkait sudah berstatus lunas.');
+                throw new DomainException('Transaksi tidak dapat ditolak karena invoice terkait sudah berstatus lunas.');
             }
 
             $cleanReason = trim($reason);

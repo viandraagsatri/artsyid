@@ -6,16 +6,25 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterRequest;
 use App\Services\AuthService;
 use Exception;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class RegisterController extends Controller
 {
-    public function index() {
+    public function __construct(
+        private readonly AuthService $authService
+    ) {
+    }
+
+    public function index(): View
+    {
         return view('auth.register');
     }
 
-    public function store(RegisterRequest $request, AuthService $service) {
+    public function store(RegisterRequest $request): RedirectResponse
+    {
         try {
-            $service->register($request->validated());
+            $this->authService->register($request->validated());
 
             return redirect()->route('login')->with('success', 'Registrasi berhasil!');
         } catch (Exception $e) {

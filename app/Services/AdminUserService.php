@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use DomainException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -10,8 +11,9 @@ use Illuminate\Support\Facades\Schema;
 class AdminUserService
 {
     public function __construct(
-        private NotificationService $notificationService
-    ) {}
+        private readonly NotificationService $notificationService
+    ) {
+    }
     public const ALLOWED_ROLES = ['all', 'user', 'artist', 'admin'];
 
     public const ALLOWED_STATUSES = ['all', 'active', 'blocked', 'reported'];
@@ -230,34 +232,34 @@ class AdminUserService
     public function updateUser(User $target, User $admin, string $newRole): User
     {
         if ($target->id === $admin->id) {
-            throw new \DomainException('Anda tidak dapat mengubah role akun Anda sendiri.');
+            throw new DomainException('Anda tidak dapat mengubah role akun Anda sendiri.');
         }
 
         if (!in_array($newRole, ['user', 'admin'], true)) {
-            throw new \DomainException('Role hanya dapat diubah antara user dan admin.');
+            throw new DomainException('Role hanya dapat diubah antara user dan admin.');
         }
 
         return DB::transaction(function () use ($target, $newRole) {
             $lockedTarget = User::whereKey($target->id)->lockForUpdate()->firstOrFail();
 
             if ($lockedTarget->role === 'artist') {
-                throw new \DomainException('Role akun Artist tidak dapat diubah melalui halaman Kelola Pengguna.');
+                throw new DomainException('Role akun Artist tidak dapat diubah melalui halaman Kelola Pengguna.');
             }
 
             if ($lockedTarget->role === $newRole) {
-                throw new \DomainException('Role yang dipilih sama dengan role akun saat ini.');
+                throw new DomainException('Role yang dipilih sama dengan role akun saat ini.');
             }
 
             if ($lockedTarget->is_blocked && $newRole === 'admin') {
-                throw new \DomainException('Akun yang sedang diblokir tidak dapat diubah menjadi Administrator. Buka blokir terlebih dahulu.');
+                throw new DomainException('Akun yang sedang diblokir tidak dapat diubah menjadi Administrator. Buka blokir terlebih dahulu.');
             }
 
             if ($newRole === 'admin' && $lockedTarget->artistApplications()->where('status', 'pending')->exists()) {
-                throw new \DomainException('Pengguna ini masih memiliki pengajuan Artist berstatus menunggu verifikasi. Tinjau atau tolak pengajuannya terlebih dahulu.');
+                throw new DomainException('Pengguna ini masih memiliki pengajuan Artist berstatus menunggu verifikasi. Tinjau atau tolak pengajuannya terlebih dahulu.');
             }
 
             if ($lockedTarget->role === 'user' && $newRole === 'admin' && $lockedTarget->ordersAsClient()->exists()) {
-                throw new \DomainException('Akun Client ini sudah memiliki riwayat pesanan komisi sehingga role-nya tidak dapat diubah menjadi Administrator agar akses arsip pesanan dan kwitansinya tetap aman.');
+                throw new DomainException('Akun Client ini sudah memiliki riwayat pesanan komisi sehingga role-nya tidak dapat diubah menjadi Administrator agar akses arsip pesanan dan kwitansinya tetap aman.');
             }
 
             $oldRole = $lockedTarget->role;
@@ -280,15 +282,15 @@ class AdminUserService
     public function blockUser(User $target, User $admin, string $reason): User
     {
         if ($target->id === $admin->id) {
-            throw new \DomainException('Anda tidak dapat memblokir akun Anda sendiri.');
+            throw new DomainException('Anda tidak dapat memblokir akun Anda sendiri.');
         }
 
         if ($target->role === 'admin') {
-            throw new \DomainException('Akun Administrator tidak dapat diblokir.');
+            throw new DomainException('Akun Administrator tidak dapat diblokir.');
         }
 
         if ($target->is_blocked) {
-            throw new \DomainException('Akun pengguna ini sudah dalam status diblokir.');
+            throw new DomainException('Akun pengguna ini sudah dalam status diblokir.');
         }
 
         DB::transaction(function () use ($target, $reason) {
@@ -318,7 +320,7 @@ class AdminUserService
     public function unblockUser(User $target, User $admin): User
     {
         if (!$target->is_blocked) {
-            throw new \DomainException('Akun pengguna ini tidak dalam status diblokir.');
+            throw new DomainException('Akun pengguna ini tidak dalam status diblokir.');
         }
 
         DB::transaction(function () use ($target) {

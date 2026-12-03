@@ -9,13 +9,13 @@ use Illuminate\View\View;
 class Katalog extends Controller
 {
     public function __construct(
-        private readonly PublicCatalogService $service
+        private readonly PublicCatalogService $publicCatalogService
     ) {
     }
 
     public function index(Request $request): View
     {
-        $data = $this->service->getCatalogPageData(
+        $data = $this->publicCatalogService->getCatalogPageData(
             $request->only(['search', 'category', 'open_slot', 'price_range', 'duration', 'rating', 'sort'])
         );
 
@@ -24,7 +24,7 @@ class Katalog extends Controller
 
     public function detail(Request $request, int $id): View
     {
-        $data = $this->service->getCatalogDetailData($id, $request->user());
+        $data = $this->publicCatalogService->getCatalogDetailData($id, $request->user());
 
         return view('katalog.detail_katalog', $data);
     }

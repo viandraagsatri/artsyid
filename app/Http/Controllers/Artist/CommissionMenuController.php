@@ -11,9 +11,9 @@ use App\Models\CommissionAddon;
 use App\Models\CommissionMenu;
 use App\Models\CommissionSample;
 use App\Services\ArtistCommissionMenuService;
+use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\ViewErrorBag;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -21,16 +21,16 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class CommissionMenuController extends Controller
 {
     public function __construct(
-        private readonly ArtistCommissionMenuService $service
+        private readonly ArtistCommissionMenuService $commissionMenuService
     ) {
     }
 
     public function index(Request $request): View
     {
-        $artist = Auth::user();
+        $artist = $request->user();
         $errorBag = $request->session()->get('errors');
 
-        $data = $this->service->buildIndexViewData(
+        $data = $this->commissionMenuService->buildIndexViewData(
             $artist,
             [
                 'status' => $request->query('status', 'all'),
@@ -51,23 +51,23 @@ class CommissionMenuController extends Controller
 
     public function create_menu(Request $request): View
     {
-        $categories = $this->service->getCategories();
-        $form = $this->service->buildFormViewData(null, $request->old());
+        $categories = $this->commissionMenuService->getCategories();
+        $form = $this->commissionMenuService->buildFormViewData(null, $request->old());
 
         return view('artist.menus.form_create_menu', compact('categories', 'form'));
     }
 
     public function store(StoreCommissionMenuRequest $request): RedirectResponse
     {
-        $artist = Auth::user();
+        $artist = $request->user();
         $sampleFiles = $request->file('samples', []);
         if (! is_array($sampleFiles)) {
             $sampleFiles = $sampleFiles ? [$sampleFiles] : [];
         }
 
         try {
-            $menu = $this->service->createMenu($artist, $request->validated(), $sampleFiles);
-        } catch (\DomainException $e) {
+            $menu = $this->commissionMenuService->createMenu($artist, $request->validated(), $sampleFiles);
+        } catch (DomainException $e) {
             return back()
                 ->withInput()
                 ->withErrors(['menu' => $e->getMessage()]);
@@ -80,17 +80,17 @@ class CommissionMenuController extends Controller
 
     public function edit(Request $request, CommissionMenu $menu): View
     {
-        $artist = Auth::user();
-        $menu = $this->service->getMenuForEdit($artist, $menu);
-        $categories = $this->service->getCategories();
-        $form = $this->service->buildFormViewData($menu, $request->old());
+        $artist = $request->user();
+        $menu = $this->commissionMenuService->getMenuForEdit($artist, $menu);
+        $categories = $this->commissionMenuService->getCategories();
+        $form = $this->commissionMenuService->buildFormViewData($menu, $request->old());
 
         return view('artist.menus.edit', compact('menu', 'categories', 'form'));
     }
 
     public function update(UpdateCommissionMenuRequest $request, CommissionMenu $menu): RedirectResponse
     {
-        $artist = Auth::user();
+        $artist = $request->user();
         $validated = $request->validated();
         $sampleFiles = $request->file('samples', []);
         if (! is_array($sampleFiles)) {
@@ -99,8 +99,8 @@ class CommissionMenuController extends Controller
         $removeSampleIds = $validated['remove_sample_ids'] ?? [];
 
         try {
-            $updated = $this->service->updateMenu($artist, $menu, $validated, $sampleFiles, $removeSampleIds);
-        } catch (\DomainException $e) {
+            $updated = $this->commissionMenuService->updateMenu($artist, $menu, $validated, $sampleFiles, $removeSampleIds);
+        } catch (DomainException $e) {
             return back()
                 ->withInput()
                 ->withErrors(['menu' => $e->getMessage()]);
@@ -111,10 +111,10 @@ class CommissionMenuController extends Controller
             ->with('success', 'Perubahan pada paket "' . $updated->title . '" berhasil disimpan.');
     }
 
-    public function toggle(CommissionMenu $menu): RedirectResponse
+    public function toggle(Request $request, CommissionMenu $menu): RedirectResponse
     {
-        $artist = Auth::user();
-        $updated = $this->service->toggleActive($artist, $menu);
+        $artist = $request->user();
+        $updated = $this->commissionMenuService->toggleActive($artist, $menu);
 
         if ($updated->is_active) {
             $message = $updated->available_slots === 0
@@ -128,14 +128,14 @@ class CommissionMenuController extends Controller
             ->with('success', $message);
     }
 
-    public function destroy(CommissionMenu $menu): RedirectResponse
+    public function destroy(Request $request, CommissionMenu $menu): RedirectResponse
     {
-        $artist = Auth::user();
+        $artist = $request->user();
         $title = $menu->title;
 
         try {
-            $this->service->deleteMenu($artist, $menu);
-        } catch (\DomainException $e) {
+            $this->commissionMenuService->deleteMenu($artist, $menu);
+        } catch (DomainException $e) {
             return redirect()
                 ->route('artist.menus.index')
                 ->withErrors(['menu' => $e->getMessage()]);
@@ -148,11 +148,11 @@ class CommissionMenuController extends Controller
 
     public function storeAddon(StoreCommissionAddonRequest $request, CommissionMenu $menu): RedirectResponse
     {
-        $artist = Auth::user();
+        $artist = $request->user();
 
         try {
-            $addon = $this->service->storeAddon($artist, $menu, $request->validated());
-        } catch (\DomainException $e) {
+            $addon = $this->commissionMenuService->storeAddon($artist, $menu, $request->validated());
+        } catch (DomainException $e) {
             return $this->redirectToMenusIndex()
                 ->withInput()
                 ->with('open_addon_menu_id', $menu->id)
@@ -167,8 +167,8 @@ class CommissionMenuController extends Controller
 
     public function updateAddon(UpdateCommissionAddonRequest $request, CommissionMenu $menu, CommissionAddon $addon): RedirectResponse
     {
-        $artist = Auth::user();
-        $updated = $this->service->updateAddon($artist, $menu, $addon, $request->validated());
+        $artist = $request->user();
+        $updated = $this->commissionMenuService->updateAddon($artist, $menu, $addon, $request->validated());
 
         return $this->redirectToMenusIndex()
             ->with('open_addon_menu_id', $menu->id)
@@ -176,11 +176,11 @@ class CommissionMenuController extends Controller
             ->with('success', 'Add-on "' . $updated->title . '" berhasil diperbarui.');
     }
 
-    public function destroyAddon(CommissionMenu $menu, CommissionAddon $addon): RedirectResponse
+    public function destroyAddon(Request $request, CommissionMenu $menu, CommissionAddon $addon): RedirectResponse
     {
-        $artist = Auth::user();
+        $artist = $request->user();
         $title = $addon->title;
-        $this->service->deleteAddon($artist, $menu, $addon);
+        $this->commissionMenuService->deleteAddon($artist, $menu, $addon);
 
         return $this->redirectToMenusIndex()
             ->with('open_addon_menu_id', $menu->id)
@@ -188,10 +188,10 @@ class CommissionMenuController extends Controller
             ->with('success', 'Add-on "' . $title . '" berhasil dihapus.');
     }
 
-    public function destroySample(CommissionMenu $menu, CommissionSample $sample): RedirectResponse
+    public function destroySample(Request $request, CommissionMenu $menu, CommissionSample $sample): RedirectResponse
     {
-        $artist = Auth::user();
-        $this->service->deleteSample($artist, $menu, $sample);
+        $artist = $request->user();
+        $this->commissionMenuService->deleteSample($artist, $menu, $sample);
 
         return redirect()
             ->route('artist.menus.edit', $menu)
@@ -200,7 +200,7 @@ class CommissionMenuController extends Controller
 
     public function showSample(int $artistId, string $filename): StreamedResponse
     {
-        return $this->service->servePublicSample($artistId, $filename);
+        return $this->commissionMenuService->servePublicSample($artistId, $filename);
     }
 
     private function redirectToMenusIndex(): RedirectResponse

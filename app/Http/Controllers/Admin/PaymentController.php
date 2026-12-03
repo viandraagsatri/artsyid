@@ -7,31 +7,38 @@ use App\Http\Requests\Admin\ApprovePaymentRequest;
 use App\Http\Requests\Admin\RejectPaymentRequest;
 use App\Models\Payment;
 use App\Services\AdminPaymentService;
+use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PaymentController extends Controller
 {
-    public function index(Request $request, AdminPaymentService $service)
-    {
-        [$status, $invoiceType, $search, $dateFrom, $dateTo] = $this->resolveFilters($request, $service);
+    public function __construct(
+        private readonly AdminPaymentService $adminPaymentService
+    ) {
+    }
 
-        $payments = $service->getPaymentsForAdmin($status, $invoiceType, $search !== '' ? $search : null, $dateFrom, $dateTo);
-        $stats = $service->getStats();
-        $statusCounts = $service->getStatusCountsForFilter(
+    public function index(Request $request): View
+    {
+        [$status, $invoiceType, $search, $dateFrom, $dateTo] = $this->resolveFilters($request);
+
+        $payments = $this->adminPaymentService->getPaymentsForAdmin($status, $invoiceType, $search !== '' ? $search : null, $dateFrom, $dateTo);
+        $stats = $this->adminPaymentService->getStats();
+        $statusCounts = $this->adminPaymentService->getStatusCountsForFilter(
             $invoiceType,
             $dateFrom,
             $dateTo,
             $search !== '' ? $search : null
         );
-        $invoiceTypeCounts = $service->getInvoiceTypeCountsForFilter(
+        $invoiceTypeCounts = $this->adminPaymentService->getInvoiceTypeCountsForFilter(
             $status,
             $dateFrom,
             $dateTo,
             $search !== '' ? $search : null
         );
+        $service = $this->adminPaymentService;
 
         return view('admin.payments.index', compact(
             'payments',
@@ -47,10 +54,10 @@ class PaymentController extends Controller
         ));
     }
 
-    public function export(Request $request, AdminPaymentService $service): StreamedResponse|RedirectResponse
+    public function export(Request $request): StreamedResponse|RedirectResponse
     {
-        [$status, $invoiceType, $search, $dateFrom, $dateTo] = $this->resolveFilters($request, $service);
-        $records = $service->getPaymentsForExport($status, $invoiceType, $search !== '' ? $search : null, $dateFrom, $dateTo);
+        [$status, $invoiceType, $search, $dateFrom, $dateTo] = $this->resolveFilters($request);
+        $records = $this->adminPaymentService->getPaymentsForExport($status, $invoiceType, $search !== '' ? $search : null, $dateFrom, $dateTo);
 
         if ($records->isEmpty()) {
             $params = array_filter([
@@ -69,6 +76,7 @@ class PaymentController extends Controller
         }
 
         $filename = 'audit-transaksi-artsyid-' . now()->timezone('Asia/Jakarta')->format('Ymd-His') . '.csv';
+        $service = $this->adminPaymentService;
 
         return response()->streamDownload(function () use ($records, $service) {
             $handle = fopen('php://output', 'w');
@@ -120,32 +128,31 @@ class PaymentController extends Controller
         ]);
     }
 
-    public function approve(ApprovePaymentRequest $request, Payment $payment, AdminPaymentService $service)
+    public function approve(ApprovePaymentRequest $request, Payment $payment): RedirectResponse
     {
         try {
-            $updated = $service->approvePayment($payment, Auth::user(), $request->validated('audit_notes'));
+            $updated = $this->adminPaymentService->approvePayment($payment, $request->user(), $request->validated('audit_notes'));
             $ref = $updated->transaction_id ?: sprintf('PAY-%05d', $updated->id);
 
             return back()->with('success', "Transaksi {$ref} berhasil disetujui dan status invoice terkait diperbarui menjadi lunas.");
-        } catch (\DomainException $e) {
+        } catch (DomainException $e) {
             return back()->withErrors(['payment_action' => $e->getMessage()]);
         }
     }
 
-    public function reject(RejectPaymentRequest $request, Payment $payment, AdminPaymentService $service)
+    public function reject(RejectPaymentRequest $request, Payment $payment): RedirectResponse
     {
         try {
-            $updated = $service->rejectPayment($payment, Auth::user(), $request->validated('rejection_reason'));
+            $updated = $this->adminPaymentService->rejectPayment($payment, $request->user(), $request->validated('rejection_reason'));
             $ref = $updated->transaction_id ?: sprintf('PAY-%05d', $updated->id);
 
             return back()->with('success', "Transaksi {$ref} telah ditolak. Tagihan invoice tetap terbuka agar Client dapat mengulang pembayaran melalui Midtrans Snap.");
-        } catch (\DomainException $e) {
+        } catch (DomainException $e) {
             return back()->withErrors(['payment_action' => $e->getMessage()]);
         }
     }
 
-
-    private function resolveFilters(Request $request, AdminPaymentService $service): array
+    private function resolveFilters(Request $request): array
     {
         $status = (string) $request->query('status', 'all');
         if (!in_array($status, AdminPaymentService::ALLOWED_STATUS_FILTERS, true)) {
@@ -158,7 +165,7 @@ class PaymentController extends Controller
         }
 
         $search = trim((string) $request->query('search', ''));
-        $dates = $service->normalizeDateRange(
+        $dates = $this->adminPaymentService->normalizeDateRange(
             $request->query('date_from'),
             $request->query('date_to')
         );

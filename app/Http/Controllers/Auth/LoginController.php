@@ -4,16 +4,20 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 
 class LoginController extends Controller
 {
-    public function index() {
+    public function index(): View
+    {
         return view('auth.login');
     }
 
-    public function store(LoginRequest $request) {
+    public function store(LoginRequest $request): RedirectResponse
+    {
         if (Auth::attempt($request->only('email', 'password'))) {
             if (Auth::user()->is_blocked) {
                 $reason = Auth::user()->block_reason;
@@ -33,7 +37,9 @@ class LoginController extends Controller
 
         return back()->with('error', 'Email atau password salah');
     }
-    public function logout(Request $request) {
+
+    public function logout(Request $request): RedirectResponse
+    {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

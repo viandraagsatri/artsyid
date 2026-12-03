@@ -18,7 +18,7 @@
             <div id="main-scroll-container" class="flex-1 overflow-y-auto">
                 <main class="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl w-full mx-auto pb-16">
                     <div class="bg-white rounded-2xl border border-stone-200/90 shadow-2xs p-6">
-                        <h1 class="text-xl sm:text-2xl font-bold font-heading text-slate-dark">
+                        <h1 class="text-xl sm:text-2xl font-black font-heading text-slate-dark">
                             Semua Pesanan &amp; Refund Manual
                         </h1>
                         <p class="text-xs sm:text-sm text-slate-muted mt-1">

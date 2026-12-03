@@ -18,7 +18,7 @@
             @include('layouts.header')
             <main class="p-4 sm:p-6 lg:p-8 space-y-8 max-w-7xl w-full mx-auto">
                 <div class="bg-white rounded-2xl border border-stone-200/90 shadow-2xs p-6">
-                    <h1 class="text-xl font-bold font-heading text-slate-dark">Pencairan Dana Artist</h1>
+                    <h1 class="text-xl sm:text-2xl font-black font-heading text-slate-dark">Pencairan Dana Artist</h1>
                     <p class="text-xs text-slate-muted mt-1">Pantau saldo komisi di escrow dan riwayat pencairan dana oleh admin ke rekening bank Anda.</p>
                 </div>
 

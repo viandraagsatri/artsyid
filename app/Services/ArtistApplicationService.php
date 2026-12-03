@@ -6,6 +6,7 @@ use App\Models\ArtistApplication;
 use App\Models\ArtistProfile;
 use App\Models\Order;
 use App\Models\User;
+use DomainException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -16,8 +17,9 @@ class ArtistApplicationService
     public const ALLOWED_STATUS_FILTERS = ['all', 'pending', 'approved', 'rejected'];
 
     public function __construct(
-        private NotificationService $notificationService
-    ) {}
+        private readonly NotificationService $notificationService
+    ) {
+    }
 
     public function hasPendingApplication(int $userId): bool
     {
@@ -84,15 +86,15 @@ class ArtistApplicationService
             $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
 
             if ($lockedUser->role !== 'user') {
-                throw new \DomainException('Hanya akun Client yang dapat mengajukan pendaftaran menjadi Artist.');
+                throw new DomainException('Hanya akun Client yang dapat mengajukan pendaftaran menjadi Artist.');
             }
 
             if ($this->hasPendingApplication($lockedUser->id)) {
-                throw new \DomainException('Kamu sudah memiliki pengajuan artist yang sedang menunggu verifikasi admin.');
+                throw new DomainException('Kamu sudah memiliki pengajuan artist yang sedang menunggu verifikasi admin.');
             }
 
             if ($this->hasClientOrders($lockedUser->id)) {
-                throw new \DomainException('Akun yang sudah memiliki riwayat pesanan komisi tidak dapat diubah menjadi Artist. Silakan daftar akun baru terpisah khusus untuk toko Artist agar akses pesanan, kwitansi, dan karya selesai kamu tetap aman.');
+                throw new DomainException('Akun yang sudah memiliki riwayat pesanan komisi tidak dapat diubah menjadi Artist. Silakan daftar akun baru terpisah khusus untuk toko Artist agar akses pesanan, kwitansi, dan karya selesai kamu tetap aman.');
             }
 
             $isReapplication = ArtistApplication::where('user_id', $lockedUser->id)
@@ -263,22 +265,22 @@ class ArtistApplicationService
             $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
 
             if ($lockedUser->role !== 'user') {
-                throw new \DomainException('Hanya akun Client (user) yang dapat disetujui menjadi Artist.');
+                throw new DomainException('Hanya akun Client (user) yang dapat disetujui menjadi Artist.');
             }
 
             if ($lockedUser->is_blocked) {
-                throw new \DomainException('Akun yang sedang diblokir tidak dapat disetujui menjadi Artist.');
+                throw new DomainException('Akun yang sedang diblokir tidak dapat disetujui menjadi Artist.');
             }
 
             if ($this->hasClientOrders($lockedUser->id)) {
-                throw new \DomainException('Akun ini sudah memiliki riwayat pesanan komisi sebagai Client sehingga tidak dapat disetujui menjadi Artist. Silakan tolak pengajuan ini dan arahkan pengguna membuat akun baru khusus Artist.');
+                throw new DomainException('Akun ini sudah memiliki riwayat pesanan komisi sebagai Client sehingga tidak dapat disetujui menjadi Artist. Silakan tolak pengajuan ini dan arahkan pengguna membuat akun baru khusus Artist.');
             }
 
             $pendingQuery = ArtistApplication::where('user_id', $lockedUser->id)
                 ->where('status', 'pending');
 
             if (!(clone $pendingQuery)->lockForUpdate()->exists()) {
-                throw new \DomainException('Tidak ada pengajuan artist berstatus menunggu untuk akun ini.');
+                throw new DomainException('Tidak ada pengajuan artist berstatus menunggu untuk akun ini.');
             }
 
             $cleanNotes = trim((string) $adminNotes);
@@ -310,19 +312,19 @@ class ArtistApplicationService
             $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
 
             if ($lockedUser->role !== 'user') {
-                throw new \DomainException('Pengajuan hanya dapat ditolak untuk akun berstatus Client (user).');
+                throw new DomainException('Pengajuan hanya dapat ditolak untuk akun berstatus Client (user).');
             }
 
             $cleanNotes = trim($adminNotes);
             if (mb_strlen($cleanNotes) < 5) {
-                throw new \DomainException('Alasan penolakan minimal 5 karakter.');
+                throw new DomainException('Alasan penolakan minimal 5 karakter.');
             }
 
             $pendingQuery = ArtistApplication::where('user_id', $lockedUser->id)
                 ->where('status', 'pending');
 
             if (!(clone $pendingQuery)->lockForUpdate()->exists()) {
-                throw new \DomainException('Tidak ada pengajuan artist berstatus menunggu untuk akun ini.');
+                throw new DomainException('Tidak ada pengajuan artist berstatus menunggu untuk akun ini.');
             }
 
             $pendingQuery->update([

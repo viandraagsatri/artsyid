@@ -9,6 +9,7 @@ use App\Models\CommissionSample;
 use App\Models\Order;
 use App\Models\User;
 use App\Services\Concerns\InteractsWithCatalogData;
+use DomainException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -389,7 +390,7 @@ class ArtistCommissionMenuService
         $validFiles = $this->filterUploadedFiles($sampleFiles);
 
         if (count($validFiles) > self::MAX_SAMPLES_PER_MENU) {
-            throw new \DomainException('Maksimal ' . self::MAX_SAMPLES_PER_MENU . ' sampel gambar dapat diunggah per paket komisi.');
+            throw new DomainException('Maksimal ' . self::MAX_SAMPLES_PER_MENU . ' sampel gambar dapat diunggah per paket komisi.');
         }
 
         $storedRelativePaths = [];
@@ -472,7 +473,7 @@ class ArtistCommissionMenuService
                 $finalSampleCount = ($existingCount - $removableSamples->count()) + count($validFiles);
 
                 if ($finalSampleCount > self::MAX_SAMPLES_PER_MENU) {
-                    throw new \DomainException(
+                    throw new DomainException(
                         'Maksimal ' . self::MAX_SAMPLES_PER_MENU . ' sampel gambar per paket komisi. Hapus beberapa sampel lama terlebih dahulu.'
                     );
                 }
@@ -553,7 +554,7 @@ class ArtistCommissionMenuService
                 ->firstOrFail();
 
             if ($locked->orders()->exists()) {
-                throw new \DomainException(
+                throw new DomainException(
                     'Paket komisi ini sudah memiliki riwayat pesanan sehingga tidak dapat dihapus. Gunakan tombol Tutup Slot untuk menonaktifkannya dari katalog publik.'
                 );
             }
@@ -579,7 +580,7 @@ class ArtistCommissionMenuService
                 ->firstOrFail();
 
             if ($locked->addons()->count() >= self::MAX_ADDONS_PER_MENU) {
-                throw new \DomainException('Maksimal ' . self::MAX_ADDONS_PER_MENU . ' add-on per paket komisi.');
+                throw new DomainException('Maksimal ' . self::MAX_ADDONS_PER_MENU . ' add-on per paket komisi.');
             }
 
             return $locked->addons()->create([
