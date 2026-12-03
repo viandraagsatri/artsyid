@@ -46,6 +46,8 @@ Route::group(['middleware' => ['auth', 'not_blocked']], function () {
     Route::get('/profile/portofolio', [ProfileController::class, 'portofolio'])->name('profile.portofolio');
     Route::get('/profile/setting', [ProfileController::class, 'settings'])->name('profile.setting');
     Route::put('/profile/setting/updateProfile', [ProfileController::class, 'updateProfile'])->name('setting.updateProfile');
+    Route::patch('/profile/photo', [ProfileController::class, 'updatePhoto'])->name('profile.photo.update');
+    Route::patch('/profile/banner', [ProfileController::class, 'updateBanner'])->name('profile.banner.update');
     Route::put('/profile/setting/updatePassword', [ProfileController::class, 'updatePassword'])->name('setting.updatePassword');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
@@ -107,7 +109,10 @@ Route::group(['middleware' => ['auth', 'not_blocked']], function () {
         Route::delete('/menus/{menu}/addons/{addon}', [ArtistCommissionMenuController::class, 'destroyAddon'])->whereNumber(['menu', 'addon'])->name('menus.addons.destroy');
         Route::delete('/menus/{menu}/samples/{sample}', [ArtistCommissionMenuController::class, 'destroySample'])->whereNumber(['menu', 'sample'])->name('menus.samples.destroy');
         Route::get('/portfolios', [ArtistPortfolioController::class, 'index'])->name('portfolios.index');
-        Route::get('/portfolios/form_create_portofolio', [ArtistPortfolioController::class, 'create_portofolio'])->name('portfolios.form_create_portofolio');
+        Route::post('/portfolios/store', [ArtistPortfolioController::class, 'storePortfolio'])->name('portfolios.store');
+        Route::get('/portfolios/form_create_portofolio', [ArtistPortfolioController::class, 'create'])->name('portfolios.form_create_portofolio');
+        Route::delete('/portfolios/{portfolio}', [ArtistPortfolioController::class, 'destroy'])->name('portofolios.destroy');
+        Route::put('/portfolios/{portfolio}', [ArtistPortfolioController::class, 'update'])->name('portfolios.update');
     });
 
     Route::group(['prefix' => 'user', 'as' => 'user.', 'middleware' => 'user'], function () {
