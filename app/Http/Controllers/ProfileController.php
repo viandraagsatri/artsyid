@@ -14,6 +14,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProfileController extends Controller
 {
@@ -211,6 +212,11 @@ class ProfileController extends Controller
         $this->profileService->updateArtistProfile($request->user(), $request->validated());
 
         return redirect()->route('profile.setting')->with('success', 'Rekening pencairan dan Syarat & Ketentuan (ToS) berhasil diperbarui!');
+    }
+
+    public function showMedia(string $folder, string $filename): StreamedResponse
+    {
+        return $this->profileService->servePublicMedia($folder, $filename);
     }
 
     private function formatJoinDate(User $user): string

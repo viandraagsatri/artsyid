@@ -11,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PortfolioController extends Controller
 {
@@ -85,5 +86,10 @@ class PortfolioController extends Controller
         return redirect()
             ->route('artist.portfolios.index')
             ->with('success', 'Portofolio berhasil diperbarui!');
+    }
+
+    public function showImage(int $artistId, string $filename): StreamedResponse
+    {
+        return $this->portfolioService->servePublicImage($artistId, $filename);
     }
 }

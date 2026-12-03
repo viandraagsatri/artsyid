@@ -157,5 +157,7 @@ Route::get('/profile/{user}', [ProfileController::class, 'index'])->whereNumber(
 Route::get('/profile/{user}/katalog', [ProfileController::class, 'katalog'])->whereNumber('user')->name('profile.user.katalog');
 Route::get('/profile/{user}/portofolio', [ProfileController::class, 'portofolio'])->whereNumber('user')->name('profile.user.portofolio');
 Route::get('/storage/commission-samples/{artistId}/{filename}', [ArtistCommissionMenuController::class, 'showSample'])->whereNumber('artistId')->where('filename', '[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp|JPG|JPEG|PNG|WEBP)')->name('commission-samples.show');
+Route::get('/storage/portfolios/{artistId}/{filename}', [ArtistPortfolioController::class, 'showImage'])->whereNumber('artistId')->where('filename', '[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp|JPG|JPEG|PNG|WEBP)')->name('portfolios.image.show');
+Route::get('/storage/profiles/{folder}/{filename}', [ProfileController::class, 'showMedia'])->whereIn('folder', ['avatars', 'banner'])->where('filename', '[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp|JPG|JPEG|PNG|WEBP)')->name('profiles.media.show');
 
 Route::post('/webhooks/midtrans', [MidtransWebhookController::class, 'handle'])->name('webhooks.midtrans');

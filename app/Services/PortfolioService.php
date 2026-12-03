@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 class PortfolioService
@@ -86,6 +87,30 @@ class PortfolioService
             }
             throw $e;
         }
+    }
+
+    public function servePublicImage(int $artistId, string $filename): StreamedResponse
+    {
+        if (
+            $artistId <= 0
+            || str_contains($filename, '..')
+            || str_contains($filename, '/')
+            || str_contains($filename, '\\')
+            || ! preg_match('/^[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp)$/i', $filename)
+        ) {
+            abort(404);
+        }
+
+        $relativePath = "portfolios/{$artistId}/{$filename}";
+
+        if (! Storage::disk('public')->exists($relativePath)) {
+            abort(404);
+        }
+
+        return Storage::disk('public')->response($relativePath, null, [
+            'Cache-Control' => 'public, max-age=604800',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     private function deleteLocalPortfolioFile(?string $imageUrl): void
