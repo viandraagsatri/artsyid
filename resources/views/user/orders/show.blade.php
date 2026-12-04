@@ -69,7 +69,7 @@
                                 <a href="{{ $orderDetail['invoices_url'] }}"
                                     class="min-h-11 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-pastel-200 hover:bg-pastel-300 border border-pastel-300 text-xs font-bold font-heading text-slate-dark shadow-xs transition">
                                     <i class="fa-solid fa-receipt text-xs" aria-hidden="true"></i>
-                                    <span>Bayar / Lihat Tagihan</span>
+                                    <span>Lihat Tagihan</span>
                                 </a>
                             @endif
 
@@ -239,7 +239,7 @@
                                     </h2>
                                 </div>
 
-                                <div class="flex items-center gap-2.5 shrink-0">
+                                <div class="flex items-center gap-2.5 shrink-0 bg-amber-50/70 border border-amber-300 rounded-full px-3 py-2">
                                     @if ($orderDetail['artist_avatar_url'])
                                         <img src="{{ $orderDetail['artist_avatar_url'] }}" alt="{{ $orderDetail['artist_name'] }}" class="w-9 h-9 rounded-full object-cover border border-pastel-300">
                                     @else
@@ -247,9 +247,9 @@
                                             {{ $orderDetail['artist_initial'] }}
                                         </div>
                                     @endif
-                                    <div>
+                                    <div class="flex flex-col">
                                         <span class="text-[10px] text-slate-muted block">Artist</span>
-                                        <strong class="text-xs font-heading text-slate-dark">{{ $orderDetail['artist_name'] }}</strong>
+                                        <strong class="text-xs font-heading text-slate-dark truncate">{{ $orderDetail['artist_name'] }}</strong>
                                     </div>
                                 </div>
                             </div>
@@ -600,11 +600,7 @@
                                 <div class="space-y-3">
                                     @foreach ($invoices as $inv)
                                         <div class="p-3.5 rounded-xl border border-stone-200 bg-bg-light/60 space-y-2">
-                                            <div class="flex items-start justify-between gap-2">
-                                                <div>
-                                                    <span class="text-xs font-bold font-heading text-slate-dark block">{{ $inv['invoice_number'] }}</span>
-                                                    <span class="text-[11px] text-slate-muted">{{ $inv['type_label'] }}</span>
-                                                </div>
+                                            <div class="flex flex-col items-start gap-2">
                                                 @if ($inv['status_tone'] === 'emerald')
                                                     <span class="px-2 py-0.5 rounded-full bg-status-success-bg border border-status-success-border text-status-success-text text-[10px] font-bold">{{ $inv['status_label'] }}</span>
                                                 @elseif ($inv['status_tone'] === 'rose')
@@ -616,19 +612,13 @@
                                                 @else
                                                     <span class="px-2 py-0.5 rounded-full bg-stone-100 border border-stone-200 text-slate-muted text-[10px] font-bold">{{ $inv['status_label'] }}</span>
                                                 @endif
+                                                <div>
+                                                    <span class="text-xs font-bold font-heading text-slate-dark block">{{ $inv['invoice_number'] }}</span>
+                                                    <span class="text-[11px] text-slate-muted">{{ $inv['type_label'] }}</span>
+                                                </div>
                                             </div>
                                             <p class="text-sm font-black font-heading text-slate-dark tabular-nums">Rp {{ number_format($inv['amount'], 0, ',', '.') }}</p>
-                                            @if (count($inv['items']) > 0)
-                                                <ul class="space-y-1 pt-1.5 border-t border-stone-200/70">
-                                                    @foreach ($inv['items'] as $invItem)
-                                                        <li class="flex items-start justify-between gap-2 text-[11px] text-slate-body">
-                                                            <span class="min-w-0 wrap-break-word">{{ $invItem['name'] }}{{ $invItem['qty'] > 1 ? ' x' . $invItem['qty'] : '' }}</span>
-                                                            <span class="shrink-0 font-semibold tabular-nums text-slate-dark">Rp {{ number_format($invItem['subtotal'], 0, ',', '.') }}</span>
-                                                        </li>
-                                                    @endforeach
-                                                </ul>
-                                            @endif
-                                            <p class="text-[11px] text-slate-muted">
+                                            <p class="text-[11px] text-slate-muted pt-2 border-t border-stone-200/70">
                                                 @if (!empty($inv['paid_at_label']))
                                                     Dibayar: {{ $inv['paid_at_label'] }}
                                                 @elseif (!empty($inv['approved_at_label']))
@@ -728,7 +718,7 @@
                         <h3 id="cancel-modal-title" class="text-base font-bold font-heading text-slate-dark">Batalkan Pesanan Ini?</h3>
                         <p class="text-xs text-slate-body mt-1 leading-relaxed">
                             Pesanan <strong>#{{ $orderDetail['order_number'] }}</strong> akan dibatalkan, tagihan DP yang belum dibayar akan ditutup, dan slot paket komisi akan dikembalikan.
-                        </p>
+                        </p>    
                     </div>
                 </div>
 

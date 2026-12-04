@@ -191,7 +191,7 @@
                                 {{ $card['is_open_slot'] ? 'Buka Slot' : 'Slot Penuh' }}
                             </span>
                             <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-slate-dark/80 text-white text-[10px] font-sans backdrop-blur-xs">
-                                <i class="fa-solid fa-clock text-[9px] mr-1" aria-hidden="true"></i>{{ $card['estimated_days'] }} Hari
+                                <i class="fa-solid fa-clock text-[9px] mr-1" aria-hidden="true"></i>{{ $card['estimated_days'] }} Hari Kerja
                             </span>
                         </a>
 

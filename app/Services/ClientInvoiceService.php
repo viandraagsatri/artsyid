@@ -477,7 +477,7 @@ class ClientInvoiceService
             'can_sync' => $canSync,
             'can_reissue_final' => $canReissueFinal,
             'can_view_receipt' => $canViewReceipt,
-            'pay_cta_label' => $invoice->invoice_type === 'final' ? 'Bayar Pelunasan' : 'Bayar via Midtrans',
+            'pay_cta_label' => $invoice->invoice_type === 'final' ? 'Bayar Pelunasan' : 'Bayar Tagihan',
             'order_number' => $order?->order_number ?? '-',
             'menu_title' => $order?->commissionMenu?->title ?? 'Paket Komisi',
             'artist_name' => $artistName,

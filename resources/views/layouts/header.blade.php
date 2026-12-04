@@ -171,6 +171,7 @@
                         request()->routeIs('admin.applications.*') => 'Verifikasi Artist',
                         request()->routeIs('admin.reports.*') => 'Laporan Sengketa',
                         request()->routeIs('admin.users.*') => 'Kelola Pengguna',
+                        request()->routeIs('admin.categories.*') => 'Kelola Kategori',
                         request()->routeIs('artist.orders.*') => 'Pesanan Masuk',
                         request()->routeIs('artist.tracker.*') => 'Progres Pengerjaan',
                         request()->routeIs('artist.payouts.*') => 'Pencairan Dana',

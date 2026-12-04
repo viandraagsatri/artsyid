@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.app', ['title' => 'Galeri Portofolio - Artist Artsy ID'])
 
 @section('content')
     <div class="flex h-screen overflow-hidden bg-bg-light text-slate-body font-sans">
@@ -15,6 +15,33 @@
         <div class="flex-1 flex flex-col h-screen overflow-y-auto min-w-0">
             @include('layouts.header')
             <main class="p-4 sm:p-6 lg:p-8 space-y-8 max-w-7xl w-full mx-auto">
+
+                @if (session('success'))
+                    <div role="status" class="p-4 rounded-2xl bg-status-success-bg border border-status-success-border text-status-success-text text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 shadow-2xs">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <i class="fa-solid fa-circle-check text-base shrink-0" aria-hidden="true"></i>
+                            <span class="wrap-break-word">{{ session('success') }}</span>
+                        </div>
+                        <button type="button" onclick="this.parentElement.remove()" aria-label="Tutup notifikasi"
+                            class="cursor-pointer min-w-11 min-h-11 sm:min-w-8 sm:min-h-8 rounded-lg hover:bg-emerald-100 font-bold flex items-center justify-center transition shrink-0">
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                @endif
+
+                @if ($errors->any())
+                    <div role="alert" class="p-4 rounded-2xl bg-status-danger-bg border border-status-danger-border text-status-danger-text text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 shadow-2xs">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <i class="fa-solid fa-triangle-exclamation text-base shrink-0" aria-hidden="true"></i>
+                            <span class="wrap-break-word">{{ $errors->first() }}</span>
+                        </div>
+                        <button type="button" onclick="this.parentElement.remove()" aria-label="Tutup peringatan"
+                            class="cursor-pointer min-w-11 min-h-11 sm:min-w-8 sm:min-h-8 rounded-lg hover:bg-red-100 font-bold flex items-center justify-center transition shrink-0">
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                @endif
+
                 <div class="bg-white rounded-2xl border border-stone-200/90 shadow-2xs p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
                         <h1 class="text-xl sm:text-2xl font-black font-heading text-slate-dark">
@@ -25,14 +52,14 @@
                         </p>
                     </div>
                 </div>
-                <div class="flex w-full flex-row justify-between items-center">
-                    <div class="flex flex-row gap-5 items-center">
+                <div class="flex w-full flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+                    <div class="flex flex-wrap gap-3 sm:gap-5 items-center">
                         <span class="text-xl font-bold font-heading text-slate-dark">Daftar Portofolio</span>
                         <div class="bg-status-success-bg rounded-full border border-status-success-border h-fit py-2 px-3 flex items-center justify-center">
                             <span class="text-status-success-text text-xs font-bold"> {{ $portofolios->count() }} karya telah diupload</span>
                         </div>
                     </div>
-                    <a href="{{ route('artist.portfolios.form_create_portofolio') }}" class="btn-primary">+ Unggah Portofolio Baru</a>
+                    <a href="{{ route('artist.portfolios.form_create_portofolio') }}" class="btn-primary w-fit">+ Unggah Portofolio Baru</a>
                 </div>
                 <div class="flex flex-col gap-6">
                     
@@ -41,14 +68,14 @@
                             <div class="flex flex-col bg-bg-light h-fit rounded-2xl border border-slate-muted p-3 gap-3">
                                 <img src="{{ $karya->image_url }}" alt="{{ $karya->title }}" class="h-36 object-cover rounded-2xl">
                                 <div class="flex flex-col ">
-                                    <span class="font-heading text-md font-bold text-teks">{{$karya->title}}</span>
-                                    <span class="text-xs font-bold text-slate-muted">Diupload: {{ $karya->created_at->locale('id')->translatedFormat('d F Y') }}</span>
+                                    <span class="font-heading text-base font-bold text-teks line-clamp-1 wrap-break-word">{{$karya->title}}</span>
+                                    <span class="text-xs font-bold text-slate-muted">Diupload: {{ $karya->created_at?->locale('id')->translatedFormat('d F Y') ?? '-' }}</span>
                                 </div>
                                 <div class="flex flex-row gap-3">
-                                    <form action="{{ route('artist.portofolios.destroy', $karya->id) }}" method="POST" class="w-fit" onsubmit="return confirm('Yakin ingin menghapus karya ini?');">
+                                    <form action="{{ route('artist.portfolios.destroy', $karya->id) }}" method="POST" class="w-fit" onsubmit="return confirm('Yakin ingin menghapus karya ini?');">
                                         @csrf
                                         @method('DELETE')
-                                        <button class="w-fit bg-red-700 text-bg-light text-xs font-semibold h-fit py-3 px-4 rounded-xl duration-200 ease-in-out hover:bg-red-900 hover:-translate-y-px  transition-all">Hapus</button>
+                                        <button class="w-fit bg-red-700 text-bg-light text-xs font-semibold h-fit py-3 px-4 rounded-xl duration-200 ease-in-out hover:bg-red-900 hover:-translate-y-px transition-all cursor-pointer">Hapus</button>
                                     </form>
                                     <button type="button"
                                         onclick="openDetailModal(this)"
@@ -56,9 +83,9 @@
                                         data-title="{{ $karya->title }}"
                                         data-description="{{ $karya->description ?? '' }}"
                                         data-image="{{ $karya->image_url }}"
-                                        data-date="{{ $karya->created_at->locale('id')->translatedFormat('d F Y') }}"
+                                        data-date="{{ $karya->created_at?->locale('id')->translatedFormat('d F Y') ?? '-' }}"
                                         data-update-url="{{ route('artist.portfolios.update', $karya->id) }}"
-                                        class="w-full bg-pastel-100 text-teks border border-pastel-500 text-xs font-bold h-fit py-3 px-2 rounded-xl duration-200 ease-in-out hover:bg-pastel-300 hover:-translate-y-px transition-all">
+                                        class="w-full bg-pastel-100 text-teks border border-pastel-500 text-xs font-bold h-fit py-3 px-2 rounded-xl duration-200 ease-in-out hover:bg-pastel-300 hover:-translate-y-px transition-all cursor-pointer">
                                         Lihat Detail
                                     </button>
                                 </div>
@@ -72,10 +99,10 @@
                     </div>
 
                     <!-- view dan update -->
-                    <div id="portfolioModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+                    <div id="portfolioModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-dark/50 backdrop-blur-xs p-4">
                         <div class="bg-bg-light border border-slate-muted rounded-2xl w-full max-w-lg p-6 pt-14 relative max-h-[90vh] overflow-y-auto">
                             
-                            <button type="button" onclick="closeDetailModal()" class="absolute top-2 right-6 text-slate-muted hover:text-slate-dark font-bold text-lg px-3 py-1 rounded-lg bg-amber-50 border border-amber-200 hover:bg-amber-200 transition-all">
+                            <button type="button" onclick="closeDetailModal()" class="absolute top-2 right-6 text-slate-muted hover:text-slate-dark font-bold text-lg px-3 py-1 rounded-lg bg-amber-50 border border-amber-200 hover:bg-amber-200 transition-all cursor-pointer">
                                 ×
                             </button>
 
@@ -89,10 +116,10 @@
                                 </div>
 
                                 <div class="flex flex-row justify-end gap-3 pt-2">
-                                    <button type="button" onclick="closeDetailModal()" class="bg-white text-slate-dark border border-slate-muted text-xs font-bold py-2.5 px-4 rounded-xl hover:bg-slate-100">
+                                    <button type="button" onclick="closeDetailModal()" class="bg-white text-slate-dark border border-slate-muted text-xs font-bold py-2.5 px-4 rounded-xl hover:bg-slate-100 cursor-pointer">
                                         Tutup
                                     </button>
-                                    <button type="button" onclick="switchToEditMode()" class="bg-pastel-100 text-teks border border-pastel-500 text-xs font-bold py-2.5 px-5 rounded-xl hover:bg-pastel-300">
+                                    <button type="button" onclick="switchToEditMode()" class="bg-pastel-100 text-teks border border-pastel-500 text-xs font-bold py-2.5 px-5 rounded-xl hover:bg-pastel-300 cursor-pointer">
                                         Edit
                                     </button>
                                 </div>
@@ -111,7 +138,8 @@
 
                                 <div class="flex flex-col gap-1">
                                     <label class="text-xs font-bold text-slate-dark">Ganti Gambar (Opsional)</label>
-                                    <input type="file" name="image_url" accept="image/*" class="text-xs">
+                                    <input type="file" id="editImage" name="image_url" accept="image/png, image/jpeg, image/jpg, image/webp" class="text-xs">
+                                    <p class="text-[11px] text-slate-muted">Format: JPG, JPEG, PNG, atau WEBP (Maks. 2MB)</p>
                                 </div>
 
                                 <div class="flex flex-col gap-1">
@@ -120,10 +148,10 @@
                                 </div>
 
                                 <div class="flex flex-row justify-end gap-3 pt-2">
-                                    <button type="button" onclick="switchToViewMode()" class="bg-white text-slate-dark border border-slate-muted text-xs font-bold py-2.5 px-4 rounded-xl">
+                                    <button type="button" onclick="switchToViewMode()" class="bg-white text-slate-dark border border-slate-muted text-xs font-bold py-2.5 px-4 rounded-xl cursor-pointer">
                                         Batal
                                     </button>
-                                    <button type="submit" class="bg-pastel-100 text-teks border border-pastel-500 text-xs font-bold py-2.5 px-5 rounded-xl hover:bg-pastel-300">
+                                    <button type="submit" class="bg-pastel-100 text-teks border border-pastel-500 text-xs font-bold py-2.5 px-5 rounded-xl hover:bg-pastel-300 cursor-pointer">
                                         Simpan
                                     </button>
                                 </div>
@@ -136,6 +164,7 @@
                         const modal = document.getElementById('portfolioModal');
                         const viewMode = document.getElementById('viewMode');
                         const editMode = document.getElementById('editMode');
+                        const editImage = document.getElementById('editImage');
 
                         function openDetailModal(btn) {
                             document.getElementById('modalImage').src = btn.dataset.image;
@@ -146,6 +175,7 @@
                             editMode.action = btn.dataset.updateUrl;
                             document.getElementById('editTitle').value = btn.dataset.title;
                             document.getElementById('editDescription').value = btn.dataset.description;
+                            if (editImage) editImage.value = '';
 
                             switchToViewMode();
                             modal.classList.remove('hidden');
@@ -164,6 +194,7 @@
                         }
 
                         function switchToViewMode() {
+                            if (editImage) editImage.value = '';
                             editMode.classList.add('hidden');
                             editMode.classList.remove('flex');
                             viewMode.classList.remove('hidden');
@@ -171,6 +202,12 @@
 
                         modal.addEventListener('click', function (e) {
                             if (e.target === modal) closeDetailModal();
+                        });
+
+                        document.addEventListener('keydown', function (e) {
+                            if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                                closeDetailModal();
+                            }
                         });
                     </script>
 

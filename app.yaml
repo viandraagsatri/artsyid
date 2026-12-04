@@ -1,0 +1,12 @@
+kind: wasmer.io/App.v0
+owner: raflysaputra23
+name: artsyid
+package: .
+
+locality:
+  regions:
+    - fr-roub1
+
+volumes:
+  - name: artsyid-storage
+    mount: /app/storage/app

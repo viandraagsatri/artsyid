@@ -141,6 +141,14 @@
                             <span>Kelola Pengguna</span>
                         </div>
                     </a>
+
+                    <a href="{{ route('admin.categories.index') }}"
+                        class="flex items-center justify-between px-3.5 py-2.5 rounded-xl font-heading text-xs transition-colors {{ request()->routeIs('admin.categories.*') ? 'bg-pastel-200 text-slate-dark border border-pastel-300 shadow-xs font-bold' : 'text-slate-body hover:text-slate-dark hover:bg-pastel-50 font-medium' }}">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-tags text-sm {{ request()->routeIs('admin.categories.*') ? 'text-slate-dark' : 'text-slate-400' }}"></i>
+                            <span>Kelola Kategori</span>
+                        </div>
+                    </a>
                 </div>
 
                 <!-- Menu artist -->
@@ -335,10 +343,11 @@
     </div>
 
     <div class="p-3.5 border-t border-stone-100 bg-stone-50/70">
-        <form action="{{ route('logout') }}" method="POST" class="w-full">
+        <form action="{{ route('logout') }}" method="POST" class="w-full"
+            onsubmit="if (this.dataset.submitting) { return false; } this.dataset.submitting = '1'; const btn = this.querySelector('button[type=submit]'); if (btn) { btn.disabled = true; }">
             @csrf
             <button type="submit"
-                class="cursor-pointer group flex items-center justify-between gap-3 p-2 rounded-xl bg-white border border-stone-200/80 shadow-xs w-full">
+                class="cursor-pointer group flex items-center justify-between gap-3 p-2 rounded-xl bg-white border border-stone-200/80 shadow-xs w-full disabled:opacity-60 disabled:cursor-not-allowed">
                 <div class="flex items-center gap-2.5 min-w-0">
                     @if(auth()->check() && auth()->user()->avatar_url)
                         <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}"

@@ -3,71 +3,93 @@
 namespace App\Http\Controllers\Artist;
 
 use App\Http\Controllers\Controller;
-use App\Models\Portfolio;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use App\Http\Requests\Artist\StorePortfolioRequest;
 use App\Http\Requests\Artist\UpdatePortfolioRequest;
+use App\Models\Portfolio;
 use App\Services\PortfolioService;
-use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PortfolioController extends Controller
 {
-    public function index()
-    {
-        $portofolios = Portfolio::where('artist_id', Auth::id())
-                                ->latest()
-                                ->get();
-        
-        $tanggalGabung = Auth::user() -> created_at;
-        $tanggalGabungFormated = Carbon::parse($tanggalGabung)->locale('id')->translatedFormat('d F Y');
-
-        return view('artist.portfolios.index', compact('portofolios', 'tanggalGabungFormated'));
+    public function __construct(
+        private readonly PortfolioService $portfolioService,
+    ) {
     }
 
-    public function create()
+    public function index(Request $request): View
+    {
+        $portofolios = $this->portfolioService->getArtistPortfolios((int) $request->user()->id);
+
+        return view('artist.portfolios.index', compact('portofolios'));
+    }
+
+    public function create(): View
     {
         return view('artist.portfolios.form_create_portofolio');
     }
 
-    public function storePortfolio(StorePortfolioRequest $request, PortfolioService $portfolioService)
+    public function storePortfolio(StorePortfolioRequest $request): RedirectResponse
     {
-        $portfolioService->createPortfolio(
-            $request->validated(),      
-            $request->file('image_url'), 
-            Auth::id()                   
-        );
+        try {
+            $this->portfolioService->createPortfolio(
+                $request->validated(),
+                $request->file('image_url'),
+                (int) $request->user()->id
+            );
+        } catch (RuntimeException $e) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->withErrors(['image_url' => $e->getMessage()]);
+        }
 
-        return redirect()->route('profile.portofolio')
+        return redirect()
+            ->route('artist.portfolios.index')
             ->with('success', 'Portofolio berhasil diunggah!');
     }
 
-    public function destroy(Portfolio $portfolio, PortfolioService $portfolioService)
-    {        
-        if ($portfolio->artist_id !== Auth::id()) {
+    public function destroy(Request $request, Portfolio $portfolio): RedirectResponse
+    {
+        if ((int) $portfolio->artist_id !== (int) $request->user()->id) {
             abort(403, 'Kamu tidak memiliki akses untuk menghapus portofolio ini.');
         }
 
-        $portfolioService->deletePortfolio($portfolio);
+        $this->portfolioService->deletePortfolio($portfolio);
 
-        return redirect()->route('profile.portofolio')
+        return redirect()
+            ->route('artist.portfolios.index')
             ->with('success', 'Portofolio berhasil dihapus!');
     }
 
-    public function update(UpdatePortfolioRequest $request, Portfolio $portfolio, PortfolioService $portfolioService)
+    public function update(UpdatePortfolioRequest $request, Portfolio $portfolio): RedirectResponse
     {
-        if ($portfolio->artist_id !== Auth::id()) {
-            abort(403);
+        if ((int) $portfolio->artist_id !== (int) $request->user()->id) {
+            abort(403, 'Kamu tidak memiliki akses untuk mengubah portofolio ini.');
         }
 
-        $portfolioService->updatePortfolio(
-            $portfolio,
-            $request->validated(),
-            $request->file('image_url')
-        );
+        try {
+            $this->portfolioService->updatePortfolio(
+                $portfolio,
+                $request->validated(),
+                $request->file('image_url')
+            );
+        } catch (RuntimeException $e) {
+            return redirect()
+                ->route('artist.portfolios.index')
+                ->withErrors(['image_url' => $e->getMessage()]);
+        }
 
-        return redirect()->back()->with('success', 'Portofolio berhasil diperbarui!');
+        return redirect()
+            ->route('artist.portfolios.index')
+            ->with('success', 'Portofolio berhasil diperbarui!');
     }
-    
 
+    public function showImage(int $artistId, string $filename): StreamedResponse
+    {
+        return $this->portfolioService->servePublicImage($artistId, $filename);
+    }
 }

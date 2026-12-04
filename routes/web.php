@@ -13,6 +13,7 @@ use App\Http\Controllers\OrderProgressController;
 use App\Http\Controllers\ProfileController;
 
 use App\Http\Controllers\Admin\ApplicationController as AdminApplicationController;
+use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\PayoutController as AdminPayoutController;
@@ -34,10 +35,13 @@ use Illuminate\Support\Facades\Route;
 
 Route::group(['middleware' => 'guest'], function () {
     Route::get('/login', [LoginController::class, 'index'])->name('login');
-    Route::post('/login', [LoginController::class, 'store'])->name('login.post');
+    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:10,1')->name('login.post');
     Route::get('/register', [RegisterController::class, 'index'])->name('register');
-    Route::post('/register', [RegisterController::class, 'store'])->name('register.post');
+    Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:5,1')->name('register.post');
     Route::get('/lupa-password', [LupaPasswordController::class, 'index'])->name('lupa-password');
+    Route::post('/lupa-password/send-code', [LupaPasswordController::class, 'sendCode'])->middleware('throttle:5,1')->name('lupa-password.send-code');
+    Route::post('/lupa-password/verify-code', [LupaPasswordController::class, 'verifyCode'])->middleware('throttle:10,1')->name('lupa-password.verify-code');
+    Route::post('/lupa-password/reset', [LupaPasswordController::class, 'resetPassword'])->middleware('throttle:5,1')->name('lupa-password.reset');
 });
 
 Route::group(['middleware' => ['auth', 'not_blocked']], function () {
@@ -49,10 +53,7 @@ Route::group(['middleware' => ['auth', 'not_blocked']], function () {
     Route::patch('/profile/photo', [ProfileController::class, 'updatePhoto'])->name('profile.photo.update');
     Route::patch('/profile/banner', [ProfileController::class, 'updateBanner'])->name('profile.banner.update');
     Route::put('/profile/setting/updatePassword', [ProfileController::class, 'updatePassword'])->name('setting.updatePassword');
-    
-    Route::get('/profile/{user}', [ProfileController::class, 'index'])->whereNumber('user')->name('profile.user');
-    Route::get('/profile/{user}/katalog', [ProfileController::class, 'katalog'])->whereNumber('user')->name('profile.user.katalog');
-    Route::get('/profile/{user}/portofolio', [ProfileController::class, 'portofolio'])->whereNumber('user')->name('profile.user.portofolio');
+    Route::put('/profile/setting/updateArtistProfile', [ProfileController::class, 'updateArtistProfile'])->name('setting.updateArtistProfile');
     
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
@@ -61,8 +62,8 @@ Route::group(['middleware' => ['auth', 'not_blocked']], function () {
 
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.readAll');
-    Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
-    Route::post('/notifications/{notification}/open', [NotificationController::class, 'open'])->name('notifications.open');
+    Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->whereNumber('notification')->name('notifications.read');
+    Route::post('/notifications/{notification}/open', [NotificationController::class, 'open'])->whereNumber('notification')->name('notifications.open');
     Route::get('/orders/{order}/references/{reference}', [UserOrderController::class, 'showReference'])->whereNumber(['order', 'reference'])->name('orders.references.show');
     Route::get('/orders/{order}/tracks/{track}/preview', [OrderProgressController::class, 'showTrackPreview'])->whereNumber(['order', 'track'])->name('orders.tracks.preview');
     Route::post('/orders/{order}/chats', [OrderProgressController::class, 'storeChat'])->whereNumber('order')->name('orders.chats.store');
@@ -76,20 +77,24 @@ Route::group(['middleware' => ['auth', 'not_blocked']], function () {
         Route::post('/payouts/{payout}/process', [AdminPayoutController::class, 'process'])->whereNumber('payout')->name('payouts.process');
         Route::get('/payments', [AdminPaymentController::class, 'index'])->name('payments.index');
         Route::get('/payments/export', [AdminPaymentController::class, 'export'])->name('payments.export');
-        Route::post('/payments/{payment}/approve', [AdminPaymentController::class, 'approve'])->name('payments.approve');
-        Route::post('/payments/{payment}/reject', [AdminPaymentController::class, 'reject'])->name('payments.reject');
+        Route::post('/payments/{payment}/approve', [AdminPaymentController::class, 'approve'])->whereNumber('payment')->name('payments.approve');
+        Route::post('/payments/{payment}/reject', [AdminPaymentController::class, 'reject'])->whereNumber('payment')->name('payments.reject');
         Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
         Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->whereNumber('order')->name('orders.show');
         Route::post('/orders/{order}/cancel', [AdminOrderController::class, 'cancel'])->whereNumber('order')->name('orders.cancel');
         Route::post('/orders/{order}/refund', [AdminOrderController::class, 'refund'])->whereNumber('order')->name('orders.refund');
         Route::get('/applications', [AdminApplicationController::class, 'index'])->name('applications.index');
-        Route::post('/applications/{user}/verify', [AdminApplicationController::class, 'verify'])->name('applications.verify');
+        Route::post('/applications/{user}/verify', [AdminApplicationController::class, 'verify'])->whereNumber('user')->name('applications.verify');
         Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
         Route::post('/reports/{report}/handle', [AdminReportController::class, 'handle'])->whereNumber('report')->name('reports.handle');
         Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
-        Route::put('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
-        Route::post('/users/{user}/block', [AdminUserController::class, 'block'])->name('users.block');
-        Route::post('/users/{user}/unblock', [AdminUserController::class, 'unblock'])->name('users.unblock');
+        Route::put('/users/{user}', [AdminUserController::class, 'update'])->whereNumber('user')->name('users.update');
+        Route::post('/users/{user}/block', [AdminUserController::class, 'block'])->whereNumber('user')->name('users.block');
+        Route::post('/users/{user}/unblock', [AdminUserController::class, 'unblock'])->whereNumber('user')->name('users.unblock');
+        Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
+        Route::post('/categories', [AdminCategoryController::class, 'store'])->name('categories.store');
+        Route::put('/categories/{category}', [AdminCategoryController::class, 'update'])->whereNumber('category')->name('categories.update');
+        Route::delete('/categories/{category}', [AdminCategoryController::class, 'destroy'])->whereNumber('category')->name('categories.destroy');
     });
 
     Route::group(['prefix' => 'artist', 'as' => 'artist.', 'middleware' => 'artist'], function () {
@@ -116,8 +121,8 @@ Route::group(['middleware' => ['auth', 'not_blocked']], function () {
         Route::get('/portfolios', [ArtistPortfolioController::class, 'index'])->name('portfolios.index');
         Route::post('/portfolios/store', [ArtistPortfolioController::class, 'storePortfolio'])->name('portfolios.store');
         Route::get('/portfolios/form_create_portofolio', [ArtistPortfolioController::class, 'create'])->name('portfolios.form_create_portofolio');
-        Route::delete('/portfolios/{portfolio}', [ArtistPortfolioController::class, 'destroy'])->name('portofolios.destroy');
-        Route::put('/portfolios/{portfolio}', [ArtistPortfolioController::class, 'update'])->name('portfolios.update');
+        Route::delete('/portfolios/{portfolio}', [ArtistPortfolioController::class, 'destroy'])->whereNumber('portfolio')->name('portfolios.destroy');
+        Route::put('/portfolios/{portfolio}', [ArtistPortfolioController::class, 'update'])->whereNumber('portfolio')->name('portfolios.update');
     });
 
     Route::group(['prefix' => 'user', 'as' => 'user.', 'middleware' => 'user'], function () {
@@ -148,6 +153,11 @@ Route::group(['middleware' => ['auth', 'not_blocked']], function () {
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/katalog', [Katalog::class, 'index'])->name('katalog');
 Route::get('/katalog/{id}', [Katalog::class, 'detail'])->whereNumber('id')->name('katalog.detail');
+Route::get('/profile/{user}', [ProfileController::class, 'index'])->whereNumber('user')->name('profile.user');
+Route::get('/profile/{user}/katalog', [ProfileController::class, 'katalog'])->whereNumber('user')->name('profile.user.katalog');
+Route::get('/profile/{user}/portofolio', [ProfileController::class, 'portofolio'])->whereNumber('user')->name('profile.user.portofolio');
 Route::get('/storage/commission-samples/{artistId}/{filename}', [ArtistCommissionMenuController::class, 'showSample'])->whereNumber('artistId')->where('filename', '[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp|JPG|JPEG|PNG|WEBP)')->name('commission-samples.show');
+Route::get('/storage/portfolios/{artistId}/{filename}', [ArtistPortfolioController::class, 'showImage'])->whereNumber('artistId')->where('filename', '[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp|JPG|JPEG|PNG|WEBP)')->name('portfolios.image.show');
+Route::get('/storage/profiles/{folder}/{filename}', [ProfileController::class, 'showMedia'])->whereIn('folder', ['avatars', 'banner'])->where('filename', '[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp|JPG|JPEG|PNG|WEBP)')->name('profiles.media.show');
 
 Route::post('/webhooks/midtrans', [MidtransWebhookController::class, 'handle'])->name('webhooks.midtrans');
