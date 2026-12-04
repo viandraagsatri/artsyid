@@ -20,7 +20,7 @@
                 <p class="text-xs text-slate-muted mt-1">Upload karya orisinal anda sebagai portofolio untuk meningkatkan kepercayaan client^^</p>
             </div>
 
-            <!-- form upload portofolio.store -->
+            <!-- form upload -->
             <form action="{{ route ('artist.portfolios.store') }}" method="POST" enctype="multipart/form-data"
                 class="bg-light rounded-2xl border border-stone-200/90 shadow-2xs p-6 space-y-5">
                 @csrf
