@@ -84,7 +84,7 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="grid grid-cols-1 md:grid-cols-3 items-center gap-5">
             <div>
                 <label for="base_price" class="block text-sm font-semibold font-heading text-slate-dark mb-1.5">
                     Harga Dasar (Rp) <span class="text-red-600" aria-hidden="true">*</span>
@@ -94,14 +94,14 @@
                     id="base_price"
                     name="base_price"
                     required
-                    min="10000"
+                    min="50000"
                     step="1"
                     value="{{ $form['base_price'] }}"
                     placeholder="Contoh: 450000"
                     aria-invalid="{{ $errors->has('base_price') ? 'true' : 'false' }}"
                     class="w-full min-h-11 rounded-xl border {{ $errors->has('base_price') ? 'border-red-400 bg-red-50/40' : 'border-stone-300 bg-bg-light' }} px-4 py-2.5 text-sm text-slate-dark tabular-nums placeholder:text-slate-muted/80 focus:border-slate-dark focus:ring-2 focus:ring-pastel-300/70 focus:outline-none transition"
                 >
-                <p class="mt-1 text-[11px] text-slate-muted">Minimal Rp 10.000 (belum termasuk add-ons opsional).</p>
+                <p class="mt-1 text-[11px] text-slate-muted">Minimal Rp 50.000 (belum termasuk add-ons opsional).</p>
                 @error('base_price')
                     <p class="mt-1 text-xs font-medium text-red-700">{{ $message }}</p>
                 @enderror
@@ -128,6 +128,16 @@
                 @error('dp_percentage')
                     <p class="mt-1 text-xs font-medium text-red-700">{{ $message }}</p>
                 @enderror
+            </div>
+            <div>
+                <div id="dp-preview-pill" class="px-3.5 py-2 space-y-2 rounded-xl bg-pastel-100 border border-pastel-300 text-xs font-bold text-slate-dark">
+                    <div class="flex items-start gap-2">
+                        <i class="fa-solid fa-wallet text-amber-700" aria-hidden="true"></i>
+                        <span>Otomatis dipotong biaya layanan 15% saat dana cair</span>
+                    </div>
+                    
+                </div>
+
             </div>
         </div>
 

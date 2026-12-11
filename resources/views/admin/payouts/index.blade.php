@@ -178,7 +178,7 @@
 
                                                 <td class="py-4 px-4 align-top whitespace-nowrap space-y-1">
                                                     <span class="font-heading font-black text-sm text-slate-dark tabular-nums block">
-                                                        Rp {{ number_format($payout['amount'], 0, ',', '.') }}
+                                                        Rp {{ number_format($payout['amount'] - ($payout['amount'] * 0.10), 0, ',', '.') }}
                                                     </span>
                                                     <span class="text-[11px] text-slate-muted block tabular-nums">
                                                         Escrow Lunas: Rp {{ number_format($payout['paid_invoices_total'], 0, ',', '.') }}

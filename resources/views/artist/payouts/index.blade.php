@@ -134,7 +134,7 @@
 
                             <div class="flex flex-wrap items-center gap-3 xl:justify-end">
                                 <span class="rounded-full px-3 py-1.5 text-[10px] font-bold uppercase sm:text-xs {{ $statusClass }}">{{ $payout['status_label'] }}</span>
-                                <p class="text-base font-extrabold text-slate-dark tabular-nums">Rp {{ number_format($payout['amount'], 0, ',', '.') }}</p>
+                                <p class="text-base font-extrabold text-slate-dark tabular-nums">Rp {{ number_format($payout['amount'] - ($payout['amount'] * 0.10), 0, ',', '.') }}</p>
                             </div>
                         </div>
 

@@ -14,21 +14,32 @@ class UserFactory extends Factory
 {
     protected static ?string $password;
 
+     protected $fillable = [
+        'name',
+        'email',
+        'password',
+        'bio',
+        'banner_url',
+        'foto_url',
+        'role',
+        'avatar_url',
+        'is_blocked',
+        'blocked_at',
+        'block_reason',
+    ];
+
     public function definition(): array
     {
         return [
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
-            'remember_token' => Str::random(10),
+            'password' => Hash::make('12345678'),
+            'role' => 'user',
+            'is_blocked' => false,
+            'bio' => fake()->paragraph(),
+            'avatar_url' => fake()->imageUrl(),
+            'banner_url' => fake()->imageUrl(),
+            'foto_url' => fake()->imageUrl(),
         ];
-    }
-
-    public function unverified(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
-        ]);
     }
 }

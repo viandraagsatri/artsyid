@@ -375,9 +375,17 @@
                                         <span>Total Add-ons</span>
                                         <span class="font-semibold text-slate-dark tabular-nums">Rp {{ number_format($orderDetail['addons_amount'], 0, ',', '.') }}</span>
                                     </div>
-                                    <div class="flex items-center justify-between pt-2 border-t border-dashed border-stone-200 text-sm">
+                                    <div class="flex items-center justify-between text-slate-muted">
+                                        <span>Biaya Admin</span>
+                                        <span class="font-semibold text-slate-dark tabular-nums">Rp {{ number_format($orderDetail['total_amount'] * 0.10, 0, ',', '.') }}</span>
+                                    </div>
+                                    <div class="flex items-center justify-between pt-2 border-t border-dashed border-stone-200 text-xs">
+                                        <span class="font-normal text-slate-dark">Total Tagihan</span>
+                                        <span class="font-normal text-slate-dark tabular-nums">Rp {{ number_format($orderDetail['total_amount'], 0, ',', '.') }}</span>
+                                    </div>
+                                    <div class="flex items-center justify-between text-sm">
                                         <span class="font-bold font-heading text-slate-dark">Total Komisi</span>
-                                        <span class="font-black font-heading text-slate-dark tabular-nums">Rp {{ number_format($orderDetail['total_amount'], 0, ',', '.') }}</span>
+                                        <span class="font-black font-heading text-slate-dark tabular-nums">Rp {{ number_format($orderDetail['total_amount'] - ($orderDetail['total_amount'] * 0.10), 0, ',', '.') }}</span>
                                     </div>
                                 </div>
 
