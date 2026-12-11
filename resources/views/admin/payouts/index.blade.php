@@ -559,7 +559,8 @@
                 const orderNumber = btn.getAttribute('data-order-number') || '';
                 const artistName = btn.getAttribute('data-artist-name') || '';
                 const bankSummary = btn.getAttribute('data-bank-summary') || '-';
-                const amountLabel = btn.getAttribute('data-amount-label') || 'Rp 0';
+                const totalAmount = parseInt(btn.getAttribute('data-amount-label'));
+                const amountLabel = totalAmount - (totalAmount * 0.10) || 'Rp 0';
                 const processUrl = btn.getAttribute('data-process-url') || '#';
 
                 processForm.setAttribute('action', processUrl);
