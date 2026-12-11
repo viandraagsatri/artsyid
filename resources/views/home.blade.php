@@ -8,7 +8,7 @@
                 <div class="max-w-3xl mx-auto text-center">
                 
                     <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black font-heading text-slate-dark tracking-tight leading-[1.2]">
-                        Pesan Komisi Karya Seni Digital Bersama Artsy<span class="text-amber-500">.ID</span>
+                        Layanan Pemesanan Karya Seni Digital Bersama Artsy<span class="text-amber-500">.ID</span>
                     </h1>
 
                     <p class="mt-4 text-sm sm:text-base text-slate-body leading-relaxed max-w-2xl mx-auto">

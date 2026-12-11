@@ -36,7 +36,7 @@ class UpdateCommissionMenuRequest extends FormRequest
             'title' => ['required', 'string', 'min:3', 'max:150'],
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'description' => ['required', 'string', 'min:10', 'max:3000'],
-            'base_price' => ['required', 'integer', 'min:10000', 'max:999999999'],
+            'base_price' => ['required', 'integer', 'min:50000', 'max:999999999'],
             'dp_percentage' => ['required', 'integer', 'min:10', 'max:100'],
             'estimated_days' => ['required', 'integer', 'min:1', 'max:365'],
             'max_revision' => ['required', 'integer', 'min:0', 'max:20'],
