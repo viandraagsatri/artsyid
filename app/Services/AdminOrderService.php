@@ -312,10 +312,11 @@ class AdminOrderService
             'base_amount' => (int) round((float) $order->base_amount),
             'addons_amount' => (int) round((float) $order->addons_amount),
             'total_amount' => (int) round((float) $order->total_amount),
+            'total_potongan' => (int) round((float) $order->total_amount * 0.10),
             'dp_amount' => (int) round((float) $order->dp_amount),
             'final_amount' => (int) round((float) $order->final_amount),
             'paid_total' => (int) round($paidTotal),
-            'processed_payout_total' => (int) round($processedPayoutTotal),
+            'processed_payout_total' => (int) round($processedPayoutTotal - ($order->total_amount * 0.10)),
             'refundable_amount' => (int) round($refundableAmount),
             'created_at_label' => $order->created_at
                 ? $order->created_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') . ' WIB'
@@ -789,6 +790,7 @@ class AdminOrderService
                     'status' => $payout->status,
                     'stage_label' => $payout->payout_stage === 'dp' ? 'Pencairan DP (Legacy)' : 'Pencairan Penuh (Final)',
                     'amount' => (int) round((float) $payout->amount),
+                    'potongan' => (int) round((float) $payout->amount * 0.10),
                     'status_label' => $isPending ? 'Menunggu Transfer' : 'Sudah Ditransfer',
                     'status_tone' => $isPending ? 'amber' : 'emerald',
                     'processed_at_label' => $payout->processed_at

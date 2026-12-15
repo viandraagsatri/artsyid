@@ -21,7 +21,12 @@ class AdminDashboardService
             ->count();
 
         $pendingPayoutsCount = Payout::where('status', 'pending')->count();
-        $pendingPayoutsAmount = Payout::where('status', 'pending')->sum('amount');
+        $pendingPayoutsAmount = Payout::where('status', 'pending');
+
+        $potonganAdminPayout = array_sum(array_map(function($amount) {
+            $potongan = $amount * 0.10;
+            return $amount - $potongan;
+        }, (clone $pendingPayoutsAmount)->pluck('amount')->toArray()));
 
         $totalEscrowTransacted = Payment::whereIn('payment_status', AdminPaymentService::SUCCESS_STATUSES)
             ->sum('amount');
@@ -58,7 +63,7 @@ class AdminDashboardService
         return [
             'pendingApplicationsCount' => $pendingApplicationsCount,
             'pendingPayoutsCount'      => $pendingPayoutsCount,
-            'pendingPayoutsAmount'     => (float) $pendingPayoutsAmount,
+            'pendingPayoutsAmount'     => (float) $potonganAdminPayout,
             'totalEscrowTransacted'    => (float) $totalEscrowTransacted,
             'activeOrdersCount'        => $activeOrdersCount,
             'completedOrdersCount'     => $completedOrdersCount,

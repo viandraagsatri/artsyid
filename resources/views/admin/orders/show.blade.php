@@ -407,7 +407,7 @@
                                                 <strong class="text-slate-dark">{{ $payout['stage_label'] }}</strong>
                                                 <span class="px-2 py-0.5 rounded bg-white border border-stone-200 text-[10px] font-bold">{{ $payout['status_label'] }}</span>
                                             </div>
-                                            <strong class="text-slate-dark tabular-nums block">Rp {{ number_format($payout['amount'], 0, ',', '.') }}</strong>
+                                            <strong class="text-slate-dark tabular-nums block">Rp {{ number_format($payout['amount'] - $payout['potongan'], 0, ',', '.') }}</strong>
                                             @if ($payout['processed_at_label'])
                                                 <span class="text-[11px] text-slate-muted block">
                                                     Diproses: {{ $payout['processed_at_label'] }}{{ $payout['processed_by_name'] ? ' oleh ' . $payout['processed_by_name'] : '' }}
