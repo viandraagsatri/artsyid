@@ -399,7 +399,7 @@
                                     <span class="font-medium text-slate-dark tabular-nums" id="calc-addons">Rp 0</span>
                                 </div>
                                 <div class="flex items-center justify-between pt-2 border-t border-dashed border-stone-200 text-sm">
-                                    <span class="font-bold text-slate-dark font-heading">Total Biaya Komisi</span>
+                                    <span class="font-bold text-slate-dark font-heading">Total Biaya</span>
                                     <span class="font-extrabold text-slate-dark font-heading tabular-nums" id="calc-total">Rp {{ number_format($detail['base_price'], 0, ',', '.') }}</span>
                                 </div>
 

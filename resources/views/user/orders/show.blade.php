@@ -576,7 +576,7 @@
                                     <span class="font-semibold text-slate-dark tabular-nums">Rp {{ number_format($orderDetail['addons_amount'], 0, ',', '.') }}</span>
                                 </div>
                                 <div class="flex items-center justify-between pt-2 border-t border-dashed border-stone-200 text-sm">
-                                    <span class="font-bold font-heading text-slate-dark">Total Komisi</span>
+                                    <span class="font-bold font-heading text-slate-dark">Total Tagihan</span>
                                     <span class="font-black font-heading text-slate-dark tabular-nums">Rp {{ number_format($orderDetail['total_amount'], 0, ',', '.') }}</span>
                                 </div>
                             </div>

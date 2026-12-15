@@ -28,13 +28,13 @@ class ProfileController extends Controller
         $viewer = $request->user();
         $target = $user ?? $viewer;
 
-        if (! $target) {
+        if (!$target) {
             abort(404);
         }
 
         $isOwner = $viewer !== null && (int) $viewer->id === (int) $target->id;
 
-        if (! $isOwner && $target->is_blocked) {
+        if (!$isOwner && $target->is_blocked) {
             abort(404);
         }
 

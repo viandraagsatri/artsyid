@@ -158,7 +158,7 @@
 
                                             <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
                                                 <div>
-                                                    <span class="text-[11px] text-slate-muted block">Total Nilai Komisi</span>
+                                                    <span class="text-[11px] text-slate-muted block">Total Tagihan</span>
                                                     <strong class="font-black font-heading text-slate-dark tabular-nums">Rp {{ number_format($work['total_amount'], 0, ',', '.') }}</strong>
                                                 </div>
                                                 <div class="flex flex-wrap items-center gap-2">

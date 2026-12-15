@@ -133,7 +133,7 @@
                 <div id="dp-preview-pill" class="px-3.5 py-2 space-y-2 rounded-xl bg-pastel-100 border border-pastel-300 text-xs font-bold text-slate-dark">
                     <div class="flex items-start gap-2">
                         <i class="fa-solid fa-wallet text-amber-700" aria-hidden="true"></i>
-                        <span>Otomatis dipotong biaya layanan 15% saat dana cair</span>
+                        <span>Otomatis dipotong biaya layanan 10% saat dana cair</span>
                     </div>
                     
                 </div>

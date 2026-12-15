@@ -28,7 +28,7 @@
                                 />
                             </div>
                             <button type="submit" class="px-6 py-3 rounded-xl sm:rounded-full bg-pastel-200 hover:bg-pastel-300 text-slate-dark font-bold text-xs sm:text-sm font-heading shadow-xs transition hover:shadow-sm shrink-0 cursor-pointer">
-                                Cari Komisi
+                                Cari Karya
                             </button>
                         </form>
 
@@ -153,7 +153,7 @@
             <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-6 border-b border-stone-200/80 gap-4">
                 <div>
                     <h2 class="text-xl sm:text-2xl font-extrabold font-heading text-slate-dark">
-                        Katalog Komisi Terverifikasi
+                        Katalog Karya Terverifikasi
                     </h2>
                     <p class="text-xs text-slate-muted mt-0.5">Semua layanan dilindungi oleh Escrow &amp; Watermark Progres</p>
                 </div>

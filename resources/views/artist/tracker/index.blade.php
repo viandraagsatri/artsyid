@@ -191,12 +191,20 @@
                                             <strong class="text-slate-dark font-heading">{{ $workspace['order']['deadline_label'] }}</strong>
                                         </div>
                                         <div class="p-3 rounded-xl bg-stone-50 border border-stone-200/70">
-                                            <span class="text-[10px] text-slate-muted block">Total Komisi</span>
+                                            <span class="text-[10px] text-slate-muted block">Total Tagihan</span>
                                             <strong class="text-slate-dark font-heading tabular-nums">Rp {{ number_format($workspace['order']['total_amount'], 0, ',', '.') }}</strong>
+                                        </div>
+                                        <div class="p-3 rounded-xl bg-stone-50 border border-stone-200/70">
+                                            <span class="text-[10px] text-slate-muted block">Potongan Admin</span>
+                                            <strong class="text-slate-dark font-heading tabular-nums">Rp {{ number_format($workspace['order']['total_potongan'], 0, ',', '.') }}</strong>
                                         </div>
                                         <div class="p-3 rounded-xl bg-pastel-100/70 border border-pastel-300">
                                             <span class="text-[10px] text-amber-900 block">Sisa Pelunasan</span>
                                             <strong class="text-slate-dark font-heading tabular-nums">Rp {{ number_format($workspace['order']['final_amount'], 0, ',', '.') }}</strong>
+                                        </div>
+                                        <div class="p-3 rounded-xl bg-stone-50 border border-stone-200/70">
+                                            <span class="text-[10px] text-slate-muted block">Total Komisi</span>
+                                            <strong class="text-slate-dark font-heading tabular-nums">Rp {{ number_format($workspace['order']['total_amount'] - $workspace['order']['total_potongan'], 0, ',', '.') }}</strong>
                                         </div>
                                     </div>
 

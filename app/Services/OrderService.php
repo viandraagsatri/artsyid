@@ -1158,6 +1158,7 @@ class OrderService
             'base_amount' => (int) round((float) $order->base_amount),
             'addons_amount' => (int) round((float) $order->addons_amount),
             'total_amount' => (int) round((float) $order->total_amount),
+            'total_potongan' => (int) round((float) $order->total_amount * 0.10),
             'dp_amount' => (int) round((float) $order->dp_amount),
             'final_amount' => (int) round((float) $order->final_amount),
             'created_at_label' => $order->created_at

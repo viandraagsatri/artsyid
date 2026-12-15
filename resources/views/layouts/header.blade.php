@@ -15,7 +15,7 @@
                     <nav class="hidden lg:flex items-center gap-1 text-sm font-medium text-slate-body">
                         <a href="{{ route('katalog') }}"
                             class="px-3.5 py-2 rounded-xl text-slate-body hover:text-slate-dark hover:bg-pastel-100 transition-colors font-heading">
-                            Katalog Komisi
+                            Katalog Karya
                         </a>
                         <a href="/#kategori"
                             class="px-3.5 py-2 rounded-xl text-slate-body hover:text-slate-dark hover:bg-pastel-100 transition-colors font-heading">

@@ -20,6 +20,15 @@ class ArtistDashboardService
         'awaiting_final_payment',
     ];
 
+    public function potonganAdmin(array $payouts) {
+        $potongan = (float) array_sum(array_map(function ($amount) {
+            $potongan = $amount * 0.10;
+            return $amount - $potongan;
+        }, $payouts));
+
+        return $potongan;
+    }
+
     public function getMetrics(User $artist): array
     {
         $activeOrdersCount = Order::where('artist_id', $artist->id)
@@ -35,12 +44,14 @@ class ArtistDashboardService
             ->count();
 
         $totalEarnings = Payout::where('artist_id', $artist->id)
-            ->where('status', 'processed')
-            ->sum('amount');
+            ->where('status', 'processed');
+
+        $potonganAdminEarnings = $this->potonganAdmin($totalEarnings->pluck('amount')->toArray());
 
         $pendingPayouts = Payout::where('artist_id', $artist->id)
-            ->where('status', 'pending')
-            ->sum('amount');
+            ->where('status', 'pending');
+
+        $potonganAdminPayouts = $this->potonganAdmin($pendingPayouts->pluck('amount')->toArray());
 
         $commissionMenusCount = CommissionMenu::where('artist_id', $artist->id)->count();
         $portfoliosCount = Portfolio::where('artist_id', $artist->id)->count();
@@ -49,8 +60,8 @@ class ArtistDashboardService
             'activeOrdersCount'    => $activeOrdersCount,
             'pendingReviewCount'   => $pendingReviewCount,
             'completedOrdersCount' => $completedOrdersCount,
-            'totalEarnings'        => (float) $totalEarnings,
-            'pendingPayouts'       => (float) $pendingPayouts,
+            'totalEarnings'        => $potonganAdminEarnings,
+            'pendingPayouts'       => $potonganAdminPayouts,
             'commissionMenusCount' => $commissionMenusCount,
             'portfoliosCount'      => $portfoliosCount,
         ];

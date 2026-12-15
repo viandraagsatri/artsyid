@@ -18,7 +18,7 @@
                 <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
                     <div class="max-w-2xl">
                         <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black font-heading text-slate-dark tracking-tight">
-                            Jelajahi Katalog Komisi Seni Digital
+                            Jelajahi Katalog Karya Seni Digital
                         </h1>
                         <p class="mt-2 text-xs sm:text-sm text-slate-body leading-relaxed">
                             Temukan ilustrator profesional, modeler Live2D, dan kreator terverifikasi di Indonesia dengan perlindungan Escrow.

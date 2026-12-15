@@ -30,6 +30,16 @@ class PayoutService
     ) {
     }
 
+    public function potonganAdmin(array $arrayAmount): float
+    {
+        $potonganadmin = (float) array_sum(array_map(function ($amount) {
+            $potongan = $amount * 0.10;
+            return $amount - $potongan;
+        }, $arrayAmount));
+
+        return $potonganadmin;
+    }
+
     public function getAdminPayoutsData(array $rawFilters = []): array
     {
         $rawStatus = $this->scalarParam($rawFilters, 'status', 'all');
@@ -38,6 +48,8 @@ class PayoutService
 
         $pendingBase = Payout::query()->where('status', 'pending');
         $processedBase = Payout::query()->where('status', 'processed');
+        $pendingCount = (clone $pendingBase)->count();
+        $processedCount = (clone $processedBase)->count();
 
         $missingBankPendingCount = (clone $pendingBase)
             ->where(function (Builder $q): void {
@@ -49,13 +61,13 @@ class PayoutService
                     });
             })
             ->count();
-
+        
         $stats = [
-            'pending_count' => (clone $pendingBase)->count(),
-            'pending_amount' => (int) round((float) (clone $pendingBase)->sum('amount')),
-            'processed_count' => (clone $processedBase)->count(),
-            'processed_amount' => (int) round((float) (clone $processedBase)->sum('amount')),
-            'total_count' => Payout::query()->count(),
+            'pending_count' => $pendingCount,
+            'pending_amount' => (int) round($this->potonganAdmin((clone $pendingBase)->pluck('amount')->toArray())),
+            'processed_count' => $processedCount,
+            'processed_amount' => (int) round($this->potonganAdmin((clone $processedBase)->pluck('amount')->toArray())),
+            'total_count' => ($pendingCount + $processedCount),
             'missing_bank_pending_count' => $missingBankPendingCount,
         ];
 
@@ -165,12 +177,14 @@ class PayoutService
         $artistBase = Payout::query()->where('artist_id', $artist->id);
         $pendingBase = (clone $artistBase)->where('status', 'pending');
         $processedBase = (clone $artistBase)->where('status', 'processed');
+        $totalAmountPending = (clone $pendingBase)->sum('amount');
+        $totalAmountProcessed = (clone $processedBase)->sum('amount');
 
         $stats = [
             'pending_count' => (clone $pendingBase)->count(),
-            'pending_total' => (int) round((float) (clone $pendingBase)->sum('amount')),
+            'pending_total' => (int) round((float) $totalAmountPending - ($totalAmountPending * 0.10)),
             'processed_count' => (clone $processedBase)->count(),
-            'processed_total' => (int) round((float) (clone $processedBase)->sum('amount')),
+            'processed_total' => (int) round((float) $totalAmountProcessed - ($totalAmountProcessed * 0.10)),
             'total_count' => (clone $artistBase)->count(),
         ];
 
@@ -475,12 +489,14 @@ class PayoutService
         $orderStatus = $order?->status ?? '-';
         $orderStatusLabel = AdminPaymentService::ORDER_STATUS_LABELS[$orderStatus] ?? ucfirst(str_replace('_', ' ', $orderStatus));
 
+        $potonganadmin = $payout->amount - ($payout->amount * 0.10);
+
         return [
             'id' => $payout->id,
             'payout_code' => $payoutCode,
             'payout_stage' => $payout->payout_stage,
             'stage_label' => $payout->payout_stage === 'dp' ? 'Pencairan DP (Legacy)' : 'Pencairan Penuh (Final)',
-            'amount' => (int) round((float) $payout->amount),
+            'amount' => (int) round((float) $potonganadmin),
             'status' => $payout->status,
             'status_label' => $isPending ? 'Menunggu Transfer' : 'Sudah Ditransfer',
             'status_tone' => $isPending ? 'amber' : 'emerald',

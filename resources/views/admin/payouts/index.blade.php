@@ -178,7 +178,7 @@
 
                                                 <td class="py-4 px-4 align-top whitespace-nowrap space-y-1">
                                                     <span class="font-heading font-black text-sm text-slate-dark tabular-nums block">
-                                                        Rp {{ number_format($payout['amount'] - ($payout['amount'] * 0.10), 0, ',', '.') }}
+                                                        Rp {{ number_format($payout['amount'], 0, ',', '.') }}
                                                     </span>
                                                     <span class="text-[11px] text-slate-muted block tabular-nums">
                                                         Escrow Lunas: Rp {{ number_format($payout['paid_invoices_total'], 0, ',', '.') }}
@@ -559,9 +559,9 @@
                 const orderNumber = btn.getAttribute('data-order-number') || '';
                 const artistName = btn.getAttribute('data-artist-name') || '';
                 const bankSummary = btn.getAttribute('data-bank-summary') || '-';
-                const totalAmount = parseInt(btn.getAttribute('data-amount-label'));
-                const amountLabel = totalAmount - (totalAmount * 0.10) || 'Rp 0';
+                const amountLabel = btn.getAttribute('data-amount-label') || 'Rp 0';
                 const processUrl = btn.getAttribute('data-process-url') || '#';
+                const formatter = new Intl.NumberFormat('id-ID');
 
                 processForm.setAttribute('action', processUrl);
                 if (processIdInput) processIdInput.value = payoutId;
