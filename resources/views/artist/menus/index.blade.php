@@ -1,4 +1,4 @@
-@extends('layouts.app', ['title' => 'Paket Menu Komisi - Artist Artsy ID'])
+@extends('layouts.app', ['title' => 'Paket Menu Karya - Artist Artsy ID'])
 
 @section('content')
     <div class="flex h-screen overflow-hidden bg-bg-light text-slate-body font-sans">
@@ -47,17 +47,17 @@
                 <div class="bg-white rounded-2xl border border-stone-200/90 shadow-2xs p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
                         <h1 class="text-xl sm:text-2xl font-black font-heading text-slate-dark">
-                            Paket Menu Komisi
+                            Paket Menu Karya
                         </h1>
                         <p class="text-xs sm:text-sm text-slate-muted mt-1">
-                            Kelola daftar layanan komisi seni, harga dasar, persentase DP Escrow, kuota slot, sampel gambar, dan add-ons.
+                            Kelola daftar layanan karya seni, harga dasar, persentase DP Escrow, kuota slot, sampel gambar, dan add-ons.
                         </p>
                     </div>
                     <div class="shrink-0">
                         <a href="{{ route('artist.menus.form_create_menu') }}"
                             class="btn-primary min-h-11 sm:min-h-0 gap-2 w-full sm:w-auto cursor-pointer">
                             <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                            <span>Tambah Menu Komisi</span>
+                            <span>Tambah Katalog Karya</span>
                         </a>
                     </div>
                 </div>
@@ -200,10 +200,10 @@
                             </div>
                         @else
                             <h2 class="text-base sm:text-lg font-bold font-heading text-slate-dark">
-                                Belum Ada Paket Menu Komisi
+                                Belum Ada Paket Menu Karya
                             </h2>
                             <p class="text-xs sm:text-sm text-slate-muted max-w-md mx-auto">
-                                Buat paket komisi pertama Anda lengkap dengan harga, DP Escrow, estimasi pengerjaan, dan sampel karya agar client dapat langsung memesan.
+                                Buat paket karya pertama Anda lengkap dengan harga, DP Escrow, estimasi pengerjaan, dan sampel karya agar client dapat langsung memesan.
                             </p>
                             <div class="pt-2">
                                 <a href="{{ route('artist.menus.form_create_menu') }}" class="btn-primary min-h-11 sm:min-h-0 text-xs cursor-pointer gap-2">
@@ -523,7 +523,7 @@
                     </div>
                     <div>
                         <h2 id="delete-menu-modal-title" class="text-base font-black font-heading text-slate-dark">
-                            Hapus Paket Komisi?
+                            Hapus Katalog Karya?
                         </h2>
                         <p class="text-xs text-slate-muted">Tindakan ini tidak dapat dibatalkan.</p>
                     </div>

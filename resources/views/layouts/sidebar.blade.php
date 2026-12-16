@@ -221,7 +221,7 @@
                         class="flex items-center justify-between px-3.5 py-2.5 rounded-xl font-heading text-xs transition-colors {{ request()->routeIs('artist.menus.*') ? 'bg-pastel-200 text-slate-dark border border-pastel-300 shadow-xs font-bold' : 'text-slate-body hover:text-slate-dark hover:bg-pastel-50 font-medium' }}">
                         <div class="flex items-center gap-3">
                             <i class="fa-solid fa-layer-group text-sm {{ request()->routeIs('artist.menus.*') ? 'text-slate-dark' : 'text-slate-400' }}"></i>
-                            <span>Paket Menu Komisi</span>
+                            <span>Katalog Karya</span>
                         </div>
                     </a>
 

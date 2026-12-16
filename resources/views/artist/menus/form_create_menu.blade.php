@@ -1,4 +1,4 @@
-@extends('layouts.app', ['title' => 'Tambah Paket Menu Komisi - Artist Artsy ID'])
+@extends('layouts.app', ['title' => 'Tambah Paket Menu Karya - Artist Artsy ID'])
 
 @section('content')
     <div class="flex h-screen overflow-hidden bg-bg-light text-slate-body font-sans">
@@ -21,7 +21,7 @@
                     <a href="{{ route('artist.menus.index') }}"
                         class="inline-flex items-center gap-2 text-xs font-bold font-heading text-slate-muted hover:text-slate-dark transition min-h-11 sm:min-h-0">
                         <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-                        <span>Kembali ke Daftar Paket Menu Komisi</span>
+                        <span>Kembali ke Daftar Paket Menu Karya</span>
                     </a>
                 </div>
 
@@ -30,7 +30,7 @@
                         <div class="flex items-start gap-2.5">
                             <i class="fa-solid fa-triangle-exclamation text-base shrink-0 mt-0.5" aria-hidden="true"></i>
                             <div>
-                                <p class="font-bold">Gagal menyimpan paket menu komisi:</p>
+                                <p class="font-bold">Gagal menyimpan paket menu karya:</p>
                                 <p class="mt-0.5 font-medium">{{ $errors->first() }}</p>
                             </div>
                         </div>
@@ -43,7 +43,7 @@
 
                 <div class="bg-white rounded-2xl border border-stone-200/90 shadow-2xs p-5 sm:p-6">
                     <h1 class="text-xl sm:text-2xl font-black font-heading text-slate-dark">
-                        Tambah Paket Menu Komisi
+                        Tambah Katalog Karya
                     </h1>
                     <p class="text-xs sm:text-sm text-slate-muted mt-1">
                         Lengkapi detail paket, skema DP Escrow, kuota revisi, dan sampel gambar agar tampil rapi di etalase artist Anda.
